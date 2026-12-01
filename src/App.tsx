@@ -1,25 +1,36 @@
-import { Box, Container, Stack, Typography } from '@mui/material'
-import Button from '@mui/material/Button'
+import { Link, Route, Routes as Switch } from 'react-router-dom'
 import './App.css'
-import { RippleBadge } from './app/MaterialTheme/styled'
+import { About } from './app/screens/About'
+import { Users } from './app/screens/User'
 
 function App() {
 	return (
-		<Container sx={{ background: 'orange' }}>
-			<Stack direction={'column'}>
-				<Box sx={{ my: 4 }}>
-					<Typography variant='h4' component={'h4'}>
-						Initial Setup for SPA
-					</Typography>
-				</Box>
-				<Box>
-					<RippleBadge badgeContent={4}>
-						<Button variant='contained'>Contained</Button>
-					</RippleBadge>
-				</Box>
-			</Stack>
-		</Container>
+		<div>
+			<nav>
+				<ul>
+					<li>
+						<Link to='/'>Home</Link>
+					</li>
+					<li>
+						<Link to='/about'>About</Link>
+					</li>
+					<li>
+						<Link to='/users'>Users</Link>
+					</li>
+				</ul>
+			</nav>
+
+			<Switch>
+				<Route path='/about/*' element={<About />} />
+				<Route path='/users/*' element={<Users />} />
+				<Route path='*' element={<Home />} />
+			</Switch>
+		</div>
 	)
+}
+
+function Home() {
+	return <h2>Home</h2>
 }
 
 export default App
