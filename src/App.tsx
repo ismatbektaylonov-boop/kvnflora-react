@@ -1,7 +1,9 @@
 import { Link, Route, Routes as Switch } from 'react-router-dom'
 import './App.css'
-import { About } from './app/screens/About'
-import { Users } from './app/screens/User'
+import { HomePage } from './app/screens/homePage'
+import { OrdersPage } from './app/screens/ordersPage'
+import { ProductsPage } from './app/screens/productsPage'
+import { UserPage } from './app/screens/userPage'
 
 function App() {
 	return (
@@ -9,28 +11,28 @@ function App() {
 			<nav>
 				<ul>
 					<li>
-						<Link to='/'>Home</Link>
+						<Link to='/'>HomePage</Link>
 					</li>
 					<li>
-						<Link to='/about'>About</Link>
+						<Link to='/products'>ProductsPage</Link>
 					</li>
 					<li>
-						<Link to='/users'>Users</Link>
+						<Link to='/orders'>OrdersPage</Link>
+					</li>
+					<li>
+						<Link to='/member-page'>UsersPage</Link>
 					</li>
 				</ul>
 			</nav>
 
 			<Switch>
-				<Route path='/about/*' element={<About />} />
-				<Route path='/users/*' element={<Users />} />
-				<Route path='*' element={<Home />} />
+				<Route path='/products/*' element={<ProductsPage />} />
+				<Route path='/orders/*' element={<OrdersPage />} />
+				<Route path='/member-page/*' element={<UserPage />} />
+				<Route path='*' element={<HomePage />} />
 			</Switch>
 		</div>
 	)
-}
-
-function Home() {
-	return <h2>Home</h2>
 }
 
 export default App
