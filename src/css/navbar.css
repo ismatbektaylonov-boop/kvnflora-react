@@ -2,8 +2,9 @@
 	width: 100%;
 	height: 773px;
 	display: flex;
-	background: url('/public/img/banner.webp');
-	background-size: cover;
+	background:
+		linear-gradient(90deg, rgb(14 34 23 / 92%), rgb(14 34 23 / 58%)),
+		url('/img/kvnflora-home3.png') center / cover no-repeat #142b20;
 }
 
 .home-navbar a {
@@ -23,9 +24,18 @@
 	align-items: center;
 }
 
+.home-navbar .navbar-container .menu .brand-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #f8f8ff;
+}
+
 .home-navbar .navbar-container .menu .brand-logo {
-	width: 125px;
-	height: 30px;
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	background: #f8f8ff;
 }
 
 .home-navbar .navbar-container .menu .links {
@@ -39,7 +49,8 @@
 .home-navbar .navbar-container .menu .user-avatar {
 	width: 50px;
 	height: 50px;
-	border-radius: 24px;
+	border-radius: 50%;
+	background: #f8f8ff;
 }
 
 .home-navbar .navbar-container .menu .links .login-button {
@@ -72,4 +83,86 @@
 
 .home-navbar div.hover-line:after {
 	transform-origin: 0% 50%;
+}
+
+.home-navbar .navbar-container .header-frame {
+	margin-top: 142px;
+	height: 462px;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.home-navbar .navbar-container .header-frame .detail {
+	width: 510px;
+	display: flex;
+	flex-direction: column;
+}
+
+.home-navbar .navbar-container .header-frame .detail .head-main-txt {
+	width: 450px;
+	height: 150px;
+	font-family: 'Roboto Serif';
+	font-size: 50px;
+	font-style: normal;
+	font-weight: 500;
+	line-height: normal;
+	letter-spacing: -0.75px;
+	color: #f8f8ff;
+}
+
+.home-navbar .navbar-container .header-frame .detail .wel-txt {
+	width: 510px;
+	height: 42px;
+	font-family: 'Roboto Serif';
+	font-size: 36px;
+	font-style: normal;
+	font-weight: 400;
+	line-height: normal;
+	letter-spacing: -0.54px;
+	color: #d7b686;
+}
+
+.home-navbar .navbar-container .header-frame .detail .service-txt {
+	margin-top: 23px;
+	width: 153px;
+	height: 23px;
+	font-family: 'Roboto Serif';
+	font-size: 20px;
+	font-style: normal;
+	font-weight: 400;
+	line-height: normal;
+	letter-spacing: -0.3px;
+	color: #d5d5d5;
+}
+
+.home-navbar .navbar-container .detail .signup {
+	margin-top: 73px;
+}
+
+.home-navbar .navbar-container .detail .signup .signup-button {
+	width: 210px;
+	height: 60px;
+	border-radius: 4px;
+	background: #1976d2;
+	text-align: center;
+	font-family: Poppins;
+	font-size: 17px;
+	font-style: normal;
+	font-weight: 400;
+	line-height: normal;
+	color: #f8f8ff;
+}
+
+.home-navbar .navbar-container .logo-frame {
+	margin-top: 43px;
+	width: 690px;
+	height: 419px;
+}
+
+.home-navbar .navbar-container .logo-frame .logo-img {
+	width: 100%;
+	height: 100%;
+	background: url('/icons/admin-home.png') center / contain no-repeat;
+	filter: drop-shadow(0 0 14px rgb(248 248 255 / 65%));
 }

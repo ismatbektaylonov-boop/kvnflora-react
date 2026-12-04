@@ -11,13 +11,13 @@ export function HomeNavbar() {
 			<Container className='navbar-container'>
 				<Stack className='menu'>
 					<Box>
-						<NavLink to='/'>
+						<NavLink className='brand-link' to='/'>
 							<img
 								className='brand-logo'
-								src='/icons/burak.svg'
-								style={{ width: '125px', height: '30px' }}
-								alt='logo'
-							></img>
+								src='/icons/kvnflora-logo.png'
+								alt=''
+							/>
+							KVN FLORA
 						</NavLink>
 					</Box>
 					<Stack className='links'>
@@ -55,15 +55,33 @@ export function HomeNavbar() {
 							</Box>
 						) : (
 							<img
-								style={{ width: '50px', height: '50px', borderRadius: '24px' }}
-								src={'/icons/default-user.svg'}
-								alt='user'
+								className='user-avatar'
+								src='/icons/default-user.png'
+								alt='Default profile'
 							/>
 						)}
 					</Stack>
 				</Stack>
 
-				<Stack>DETAIL</Stack>
+				<Stack className='header-frame'>
+					<Stack className='detail'>
+						<Box className={'head-main-txt'}>
+							Discover the beauty of flowers
+						</Box>
+						<Box className={'wel-txt'}>The choice, not just a choice</Box>
+						<Box className={'service-txt'}>24 hours service</Box>
+						<Box className={'signup'}>
+							{!authUser ? (
+								<Button variant={'contained'} className={'signup-button'}>
+									SIGN UP
+								</Button>
+							) : null}
+						</Box>
+					</Stack>
+					<Box className='logo-frame'>
+						<div className='logo-img'></div>
+					</Box>
+				</Stack>
 			</Container>
 		</div>
 	)
