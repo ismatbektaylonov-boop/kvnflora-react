@@ -8,59 +8,37 @@ export function HomeNavbar() {
 	const authUser = null
 	return (
 		<div className='home-navbar'>
-			<Container sx={{ mt: '55px', height: '642px' }}>
-				<Stack
-					direction={'row'}
-					sx={{
-						minWidth: '700px',
-						justifyContent: 'space-between',
-						alignItems: 'center',
-					}}
-				>
+			<Container className='navbar-container'>
+				<Stack className='menu'>
 					<Box>
 						<NavLink to='/'>
 							<img
+								className='brand-logo'
 								src='/icons/burak.svg'
 								style={{ width: '125px', height: '30px' }}
+								alt='logo'
 							></img>
 						</NavLink>
 					</Box>
-					<Stack
-						direction={'row'}
-						sx={{
-							minWidth: '700px',
-							justifyContent: 'space-between',
-							alignItems: 'center',
-						}}
-					>
+					<Stack className='links'>
 						<Box className={'hover-line'}>
-							<NavLink to='/'>
-								Home
-							</NavLink>
+							<NavLink to='/'>Home</NavLink>
 						</Box>
 						<Box className={'hover-line'}>
-							<NavLink to='/products'>
-								Products
-							</NavLink>
+							<NavLink to='/products'>Products</NavLink>
 						</Box>
 						{authUser ? (
 							<Box className={'hover-line'}>
-								<NavLink to='/orders'>
-									Orders
-								</NavLink>
+								<NavLink to='/orders'>Orders</NavLink>
 							</Box>
 						) : null}
 						{authUser ? (
 							<Box className={'hover-line'}>
-								<NavLink to='/member-page'>
-									My Page
-								</NavLink>
+								<NavLink to='/member-page'>My Page</NavLink>
 							</Box>
 						) : null}
 						<Box className={'hover-line'}>
-							<NavLink to='/help'>
-								Help
-							</NavLink>
+							<NavLink to='/help'>Help</NavLink>
 						</Box>
 
 						{/* BASKET */}
@@ -68,6 +46,7 @@ export function HomeNavbar() {
 						{!authUser ? (
 							<Box>
 								<Button
+									className='login-button'
 									variant='contained'
 									style={{ background: '#3776CC', color: '#f8f8ff' }}
 								>
@@ -75,11 +54,13 @@ export function HomeNavbar() {
 								</Button>
 							</Box>
 						) : (
-							<img />
+							<img
+								style={{ width: '50px', height: '50px', borderRadius: '24px' }}
+								src={'/icons/default-user.svg'}
+								alt='user'
+							/>
 						)}
 					</Stack>
-
-					<Box>3</Box>
 				</Stack>
 
 				<Stack>DETAIL</Stack>
