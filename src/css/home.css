@@ -1,94 +1,918 @@
-.homepage {
+@font-face {
+	font-family: 'Cormorant Garamond';
+	src: url('/fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2');
+	font-style: normal;
+	font-weight: 300 700;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Cormorant Garamond';
+	src: url('/fonts/cormorant-garamond-latin-wght-italic.woff2') format('woff2');
+	font-style: italic;
+	font-weight: 300 700;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Manrope;
+	src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+}
+
+:root {
+	--flora-bg: #fafbf7;
+	--flora-white: #fff;
+	--flora-mist: #edf3e8;
+	--flora-green: #285943;
+	--flora-deep: #123c32;
+	--flora-accent: #86a94d;
+	--flora-sage: #dce8d5;
+	--flora-beige: #e9e2d9;
+	--flora-ink: #172d25;
+	--flora-muted: #596960;
+	--flora-line: #e2e8df;
+	--flora-serif: 'Cormorant Garamond', Georgia, serif;
+	--flora-sans: Manrope, system-ui, sans-serif;
+	--flora-gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+	--flora-header-height: 82px;
+	--hero-background: #fcfdf9;
+	--hero-white: #fff;
+	--hero-heading: #123b32;
+	--hero-accent: #78a936;
+	--hero-description: #46534a;
+	--hero-soft-green: #f0f5ea;
+	--hero-border: #e5ebe1;
+}
+
+.flora-main,
+.flora-header,
+.flora-panel,
+.flora-drawer,
+.flora-basket,
+.flora-footer {
+	font-family: var(--flora-sans);
+	color: var(--flora-ink);
+}
+
+.flora-main {
+	background: var(--flora-bg);
+}
+.flora-main {
+	overflow: clip;
+}
+.flora-main [id] {
+	scroll-margin-block-start: calc(var(--flora-header-height) + 1rem);
+}
+.flora-shell {
+	width: 100%;
+	max-width: 1536px;
+	margin-inline: auto;
+	padding-inline: var(--flora-gutter);
+}
+.flora-main a,
+.flora-header a,
+.flora-drawer a,
+.flora-panel a,
+.flora-basket a,
+.flora-footer a {
+	color: inherit;
+	text-decoration: none;
+}
+.flora-main :focus-visible,
+.flora-header :focus-visible,
+.flora-drawer :focus-visible,
+.flora-panel :focus-visible,
+.flora-basket :focus-visible,
+.flora-footer :focus-visible {
+	outline: 2px solid var(--flora-green);
+	outline-offset: 4px;
+}
+
+.flora-skip-link {
+	position: fixed;
+	z-index: 10;
+	inset: 12px auto auto var(--flora-gutter);
+	transform: translateY(-150%);
+	padding: 12px 16px;
+	background: var(--flora-deep);
+	color: var(--flora-white);
+}
+.flora-skip-link:focus {
+	transform: none;
+}
+
+#root:has(> .flora-header) {
+	background-color: var(--hero-background);
+}
+
+.flora-header {
+	position: sticky;
+	z-index: 8;
+	inset-block-start: 0;
+	background-color: transparent;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	transition:
+		background-color 350ms ease,
+		-webkit-backdrop-filter 350ms ease,
+		backdrop-filter 350ms ease;
+}
+.flora-header::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	border-block-end: 1px solid transparent;
+	pointer-events: none;
+	transition: border-color 350ms ease;
+}
+.flora-header--scrolled {
+	background-color: rgba(255, 255, 255, 0.78);
+	-webkit-backdrop-filter: blur(18px) saturate(140%);
+	backdrop-filter: blur(18px) saturate(140%);
+}
+.flora-header--scrolled::after {
+	border-color: rgb(18 59 50 / 10%);
+}
+.flora-header__inner {
+	max-width: 1472px;
+	min-height: var(--flora-header-height);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 24px;
+}
+.flora-brand {
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	gap: 8px;
+	color: var(--flora-deep);
+	font: 700 1.65rem/1 var(--flora-serif);
+	white-space: nowrap;
+}
+.flora-brand img {
+	display: block;
+	flex: none;
+	width: 34px;
+	height: 34px;
+	object-fit: contain;
+}
+.flora-header__inner .flora-brand {
+	justify-self: center;
+	font-size: 1.55rem;
+}
+
+.flora-header__actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 3px;
+}
+.flora-icon-button {
+	box-sizing: border-box;
+	min-width: 44px;
+	min-height: 44px;
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	transition:
+		background-color 180ms ease,
+		color 180ms ease;
+}
+.flora-icon-button svg {
+	font-size: 21px;
+}
+.flora-icon-button:hover {
+	background: var(--flora-mist);
+	color: var(--flora-deep);
+}
+.flora-header__menu {
+	justify-self: start;
+}
+.flora-header__menu svg {
+	width: 28px;
+	height: 28px;
+}
+.flora-drawer-backdrop.MuiBackdrop-root {
+	background: rgb(18 59 50 / 24%);
+}
+.flora-drawer {
+	width: min(375px, 85vw);
+	padding: 1.5rem;
+	background: var(--flora-bg);
+}
+.flora-drawer__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--flora-line);
+}
+.flora-drawer__nav {
+	display: grid;
+	padding-top: 0.8rem;
+}
+.flora-drawer__nav :is(a, button) {
+	display: flex;
+	min-height: 48px;
+	align-items: center;
+	background: none;
+	border: 0;
+	border-bottom: 1px solid var(--flora-line);
+	padding: 0.7rem 0.2rem;
+	font: 650 0.94rem var(--flora-sans);
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.flora-drawer__nav :is(a, button):hover {
+	color: var(--flora-green);
+}
+.flora-panel__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	font: 600 2.05rem/1 var(--flora-serif) !important;
+}
+.flora-search {
+	width: 100%;
+	min-height: 46px;
+	border: 1px solid var(--flora-line);
+	background: var(--flora-bg);
+	color: var(--flora-ink);
+	padding: 0.65rem 0.85rem;
+	font: inherit;
+}
+.flora-panel__results {
+	list-style: none;
+	padding: 0;
+	margin: 0.75rem 0 0;
+}
+.flora-panel__results li + li {
+	border-top: 1px solid var(--flora-line);
+}
+.flora-panel__results a {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	font-weight: 650;
+}
+.flora-panel__results a:hover {
+	color: var(--flora-green);
+}
+.flora-panel__results svg {
+	font-size: 18px;
+}
+.flora-panel__empty {
+	color: var(--flora-muted);
+	font-size: 0.9rem;
+}
+.flora-basket {
+	margin-top: 8px;
+	padding: 20px;
+	width: min(280px, calc(100vw - 32px));
+}
+.flora-basket p {
+	margin: 0 0 14px;
+}
+
+.flora-hero {
+	--hero-column-gap: clamp(16px, 1.45vw, 24px);
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	max-width: 1472px;
+	min-height: clamp(680px, 53.6vw, 810px);
+	display: grid;
+	grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.91fr) minmax(0, 0.89fr) minmax(0, 1.01fr);
+	grid-template-areas: 'hanging tulips roses feature' 'intro tulips roses feature';
+	grid-template-rows: minmax(clamp(350px, 32vw, 470px), auto) 1fr;
+	column-gap: var(--hero-column-gap);
+	align-items: start;
+	padding-block: clamp(36px, 3.75vw, 60px) 47px;
+	background: var(--hero-background);
+	color: var(--hero-heading);
+	font-family: var(--flora-sans);
+}
+.flora-hero::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 2% 24% auto 42%;
+	height: 44%;
+	background-image:
+		linear-gradient(to right, var(--hero-border) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--hero-border) 1px, transparent 1px);
+	background-size: 30px 30px;
+	mask-image: radial-gradient(ellipse at center, #000 12%, transparent 73%);
+	opacity: 0.48;
+	pointer-events: none;
+}
+.flora-hero__decoration {
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+}
+.flora-hero__decoration img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.flora-hero__decoration--monstera {
+	inset-inline-start: 0;
+	inset-block-start: 31%;
+	width: clamp(142px, 13.2vw, 205px);
+	transform: translateX(-36%);
+}
+.flora-hero__decoration--palm {
+	inset-inline-end: 0;
+	inset-block-start: -12px;
+	width: clamp(245px, 24vw, 355px);
+	transform: translateX(34%) scaleX(-1) rotate(-21deg);
+}
+.flora-hero__intro {
+	--hero-title-size: clamp(37px, 3.88vw, 59px);
+	--hero-title-increase: calc(var(--hero-title-size) * 0.09);
+	position: relative;
+	inset-block-start: calc(-1 * clamp(27px, 14vw - 130px, 54px));
+	inset-inline-start: 25px;
+	grid-area: intro;
+	justify-self: end;
+	inline-size: max-content;
+	margin-inline-end: calc(8px - var(--hero-column-gap));
+	/* Keep the grid row height when the two lines grow and the CTA gap shrinks. */
+	margin-block-end: calc(7px - 2.2 * var(--hero-title-increase));
+	padding-top: clamp(12px, 2vw, 32px);
+}
+.flora-hero h1 {
+	margin: 0 0 clamp(11px, calc(2vw - 7px), 20px);
+	color: var(--hero-heading);
+	font-size: calc(var(--hero-title-size) + var(--hero-title-increase));
+	font-weight: 650;
+	line-height: 1.1;
+	letter-spacing: -0.054em;
+}
+.flora-hero h1 span {
+	display: block;
+	white-space: nowrap;
+}
+.flora-main .flora-hero .flora-hero__cta {
+	min-height: 48px;
+	padding: 0 22px;
+	border: 0;
+	border-radius: 2px;
+	background: var(--hero-accent);
+	color: #14290c;
+	font-size: 14px;
+	font-weight: 700;
+}
+.flora-main .flora-hero .flora-hero__cta:hover {
+	background: #89b644;
+}
+.flora-hero__pothos {
+	grid-area: hanging;
+	width: clamp(198px, 17.2vw, 275px);
+	max-width: 88%;
+	margin: clamp(-60px, -3.75vw, -36px) 0 0 clamp(15px, 3.35vw, 53px);
+	transform-origin: center top;
+	animation: flora-sway 10s ease-in-out infinite;
+	pointer-events: none;
+}
+.flora-hero__pothos img,
+.flora-hero__lily img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.flora-button,
+.flora-text-link {
+	display: inline-flex;
+	min-height: 44px;
+	width: fit-content;
+	align-items: center;
+	justify-content: center;
+	gap: 0.64rem;
+	font-size: 0.82rem;
+	font-weight: 750;
+}
+.flora-main .flora-button,
+.flora-basket .flora-button {
+	padding: 0.75rem 1rem;
+	background: var(--flora-green);
+	color: var(--flora-white);
+	border: 1px solid var(--flora-green);
+	transition: background-color 190ms ease;
+}
+.flora-main .flora-button:hover,
+.flora-basket .flora-button:hover {
+	background: var(--flora-deep);
+}
+.flora-button svg,
+.flora-text-link svg {
+	font-size: 17px;
+	flex: none;
+}
+.flora-main .flora-text-link {
+	color: var(--flora-deep);
+	text-decoration: underline;
+	text-underline-offset: 0.3em;
+	text-decoration-color: var(--flora-accent);
+}
+.flora-hero__photo,
+.flora-hero__feature {
+	position: relative;
+	inset-block-start: clamp(-48px, -3vw, -30px);
+}
+.flora-hero__photo {
+	min-width: 0;
+	width: 100%;
+	max-width: 284px;
+	margin: 0;
+	animation: flora-reveal 680ms both ease-out;
+}
+.flora-hero__tulips {
+	grid-area: tulips;
+	justify-self: end;
+	animation-delay: 80ms;
+}
+.flora-hero__roses {
+	grid-area: roses;
+	margin-top: clamp(30px, 3.1vw, 54px);
+	animation-delay: 170ms;
+}
+.flora-hero__description {
+	max-width: 27ch;
+	margin: 0 0 14px auto;
+	color: var(--hero-description);
+	font-size: clamp(14px, 1.14vw, 17px);
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: right;
+}
+.flora-image-link {
+	display: block;
+	overflow: hidden;
+	background: var(--hero-soft-green);
+}
+.flora-image-link img {
+	display: block;
+	width: 100%;
+	height: auto;
+	transition: transform 380ms ease;
+}
+.flora-hero__feature {
+	grid-area: feature;
+	min-width: 0;
+	width: min(100%, 274px);
+	margin-top: clamp(110px, 11.8vw, 178px);
+	justify-self: center;
+}
+.flora-hero__lily {
+	position: relative;
+	z-index: 1;
+	width: min(100%, 268px);
+	margin: 0 auto -45px;
+	pointer-events: none;
+	animation: flora-reveal 760ms 180ms both ease-out;
+}
+.flora-lily-notes {
+	position: absolute;
+	inset: 0;
+	color: #4d702b;
+	font-size: clamp(10px, 0.82vw, 12px);
+	font-weight: 600;
+}
+.flora-lily-notes svg {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	inset: 0;
+	stroke: #71904a;
+}
+.flora-lily-notes :is(path, circle) {
+	vector-effect: non-scaling-stroke;
+	stroke-width: 1;
+}
+.flora-lily-notes circle {
+	fill: var(--hero-background);
+}
+.flora-lily-notes span {
+	position: absolute;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.flora-lily-notes__blooms {
+	right: 3%;
+	top: 3%;
+}
+.flora-lily-notes__foliage {
+	left: 1%;
+	top: 21.5%;
+}
+.flora-lily-notes__fresh {
+	right: 0;
+	top: 47%;
+	padding-inline: 3px;
+	background: var(--hero-background);
+}
+.flora-feature-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 8px;
+	min-height: 115px;
+	padding: 53px 15px 14px;
+	border-radius: 2px;
+	background: var(--hero-heading);
+	color: var(--hero-white);
+}
+.flora-feature-card h2 {
+	margin: 0 0 4px;
+	font-size: clamp(17px, 1.4vw, 20px);
+	font-weight: 600;
+	line-height: 1.25;
+}
+.flora-feature-card p {
+	margin: 0;
+	color: #e4eee3;
+	font-size: 13px;
+	line-height: 1.45;
+}
+.flora-feature-card__link {
+	position: relative;
+	display: grid;
+	width: 34px;
+	height: 34px;
+	place-items: center;
+	color: var(--hero-white);
+	border-radius: 50%;
+}
+.flora-feature-card__link::before {
+	content: '';
+	position: absolute;
+	inset: 4px;
+	border: 1px solid var(--hero-accent);
+	border-radius: 50%;
+	transition: background-color 160ms ease;
+}
+.flora-feature-card__link svg {
+	position: relative;
+	font-size: 17px;
+}
+.flora-feature-card__link:hover::before {
+	background: rgb(120 169 54 / 24%);
+}
+.flora-feature-card__link:focus-visible {
+	outline-color: var(--hero-soft-green);
+}
+.flora-hero__seal {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 3px;
+	width: 76px;
+	height: 76px;
+	margin: 18px 7px 0 auto;
+	border: 1px solid #bfd0ad;
+	border-radius: 50%;
+	color: #4d702b;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	line-height: 1.15;
+	text-align: center;
+	text-transform: uppercase;
+	transform: rotate(-9deg);
+}
+.flora-hero__seal span {
+	max-width: 8ch;
+}
+
+.flora-collections {
+	border-top: 1px solid var(--flora-line);
+	padding-block: clamp(52px, 7vw, 108px);
+}
+.flora-section-heading {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 18px;
+	margin-bottom: clamp(24px, 3.5vw, 48px);
+}
+.flora-section-heading h2,
+.flora-bouquets h2,
+.flora-story h2 {
+	margin: 0;
+	font-family: var(--flora-serif);
+	font-weight: 600;
+	color: var(--flora-deep);
+	font-size: clamp(2.75rem, 5.2vw, 5.35rem);
+	line-height: 0.94;
+	letter-spacing: -0.04em;
+}
+.flora-section-heading p,
+.flora-bouquets p,
+.flora-story p {
+	max-width: 35ch;
+	margin: 0;
+	color: var(--flora-muted);
+	line-height: 1.7;
+}
+.flora-collection-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(14px, 2.5vw, 34px);
+}
+.flora-collection {
+	min-width: 0;
+	position: relative;
+}
+.flora-collection__image {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1.22;
+	overflow: hidden;
+	background: #d5d0d0;
+}
+.flora-collection__image--handcrafted-bouquets {
+	background: #e5e0d8;
+}
+.flora-collection__image--peace-lily {
+	background: var(--flora-mist);
+}
+.flora-collection__image picture {
+	display: block;
+	height: 100%;
+	min-height: 0;
+	width: 100%;
+}
+.flora-collection__image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.flora-collection__image--peace-lily img {
+	padding: 7% 10%;
+}
+.flora-collection__save {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	background: var(--flora-white);
+	color: var(--flora-green);
+}
+.flora-collection h3 {
+	font: 600 clamp(1.65rem, 3vw, 2.5rem)/0.99 var(--flora-serif);
+	margin: 14px 0 7px;
+	color: var(--flora-deep);
+}
+.flora-collection p {
+	margin: 0;
+	color: var(--flora-muted);
+	font-size: 0.86rem;
+	line-height: 1.6;
+}
+
+.flora-bouquets {
+	padding-block: 0 clamp(55px, 8vw, 112px);
+	display: grid;
+	grid-template-columns: 0.85fr 1.15fr;
+}
+.flora-bouquets__image {
+	min-width: 0;
+	background: #e5e0d8;
+}
+.flora-bouquets__image picture {
+	display: block;
+	width: 100%;
+	height: clamp(305px, 34vw, 520px);
+}
+.flora-bouquets__image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.flora-bouquets__copy {
+	display: grid;
+	align-content: center;
+	justify-items: start;
+	padding: clamp(25px, 6vw, 95px);
+	background: var(--flora-mist);
+}
+.flora-bouquets h2 em {
+	color: var(--flora-green);
+	font-weight: 500;
+}
+.flora-bouquets p {
+	margin: 1.35rem 0 0.9rem;
+}
+.flora-story {
+	padding-block: 0 clamp(60px, 8vw, 110px);
+}
+.flora-story__copy {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 18px;
+	padding: clamp(20px, 4vw, 56px);
+	background: var(--flora-beige);
+}
+.flora-story__copy p {
+	max-width: 47ch;
+}
+.flora-story img {
+	display: block;
 	width: 100%;
 	height: auto;
 }
 
-/* Statistics */
-.homepage .static-frame {
-	width: 100%;
-	height: 236px;
-	background: #343434;
+@keyframes flora-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@keyframes flora-sway {
+	0%,
+	100% {
+		transform: rotate(-1deg);
+	}
+	50% {
+		transform: rotate(1deg);
+	}
 }
 
-.homepage .static-frame .info {
-	height: 100%;
-	display: flex;
-	flex-direction: row;
-	justify-content: space-between;
-	align-items: center;
+@media (hover: hover) and (pointer: fine) {
+	.flora-image-link:hover img {
+		transform: scale(1.028);
+	}
 }
 
-.homepage .static-frame .info .static-box {
-	width: 200px;
-	height: 116px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
+@media (max-width: 1119px) {
+	.flora-hero__lily {
+		margin-bottom: -36px;
+	}
+	.flora-feature-card {
+		padding: 45px 12px 12px;
+	}
+	.flora-lily-notes,
+	.flora-hero__decoration,
+	.flora-hero__seal {
+		display: none;
+	}
 }
 
-.homepage .static-frame .info .static-box .static-num {
-	text-align: center;
-	font-family: Poppins;
-	font-size: 54px;
-	font-style: normal;
-	font-weight: 600;
-	line-height: 80px;
-	color: #d7b686;
+@media (max-width: 1023px) {
+	.flora-hero {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-areas: 'hanging tulips' 'intro tulips' 'roses feature';
+		grid-template-rows: max-content auto auto;
+		gap: 24px clamp(18px, 4vw, 46px);
+	}
+	.flora-hero__intro {
+		--hero-title-size: clamp(32px, 4.75vw, 55px);
+		inset-block-start: -19px;
+		justify-self: stretch;
+		inline-size: auto;
+		margin-inline-end: 0;
+		padding-top: 0;
+		align-self: start;
+	}
+	.flora-hero__pothos {
+		width: clamp(135px, 19vw, 198px);
+		margin-inline-start: 12%;
+	}
+	.flora-hero__tulips {
+		max-width: clamp(185px, 33vw, 285px);
+		justify-self: center;
+		align-self: end;
+	}
+	.flora-hero__roses {
+		max-width: 268px;
+		margin-top: 5px;
+	}
+	.flora-hero__description {
+		margin-left: 0;
+		text-align: left;
+	}
+	.flora-hero__feature {
+		margin-top: clamp(78px, 12vw, 138px);
+	}
 }
 
-.homepage .static-frame .info .static-box .static-text {
-	text-align: center;
-	font-family: Poppins;
-	font-size: 20px;
-	font-style: normal;
-	font-weight: 500;
-	line-height: 30px;
-	color: #d7b586;
+@media (max-width: 620px) {
+	:root {
+		--flora-header-height: 64px;
+	}
+	.flora-header__inner {
+		gap: 8px;
+	}
+	.flora-header__account {
+		display: none;
+	}
+	.flora-hero {
+		grid-template-areas: 'intro intro' 'tulips roses' 'hanging feature';
+		gap: 27px 14px;
+		padding-block: 33px 48px;
+	}
+	.flora-hero__intro {
+		--hero-title-size: clamp(33px, 9.6vw, 47px);
+		inset-block-start: -16px;
+	}
+	.flora-hero__pothos {
+		width: min(94%, 154px);
+		margin: 2px auto 0;
+		animation: none;
+	}
+	.flora-hero__tulips {
+		align-self: start;
+		max-width: 100%;
+	}
+	.flora-hero__roses {
+		margin-top: 28px;
+	}
+	.flora-hero__description,
+	.flora-hero::before {
+		display: none;
+	}
+	.flora-hero__feature {
+		margin-top: 0;
+	}
+	.flora-hero__lily {
+		margin-bottom: -25px;
+	}
+	.flora-feature-card {
+		min-height: 96px;
+		padding: 32px 8px 10px;
+		gap: 3px;
+	}
+	.flora-feature-card p {
+		font-size: 12px;
+	}
+	.flora-feature-card__link {
+		width: 32px;
+		height: 44px;
+	}
+	.flora-feature-card__link::before {
+		inset: 10px 4px;
+	}
+	.flora-section-heading,
+	.flora-story__copy {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.flora-section-heading h2,
+	.flora-bouquets h2,
+	.flora-story h2 {
+		font-size: clamp(2.65rem, 9.5vw, 3.6rem);
+	}
+	.flora-collection-grid {
+		grid-template-columns: 1fr;
+		gap: 28px;
+	}
+	.flora-bouquets {
+		grid-template-columns: 1fr;
+	}
+	.flora-bouquets__image picture {
+		height: 305px;
+	}
+	.flora-bouquets__copy {
+		padding: 27px 20px;
+	}
+	.flora-header__actions {
+		gap: 0;
+	}
 }
 
-/* Popular flowers */
-.homepage .popular-flowers-frame {
-	width: 100%;
-	height: 580px;
-	display: flex;
-	background: #f8f8ff;
-}
-
-.homepage .popular-flowers-frame .popular-section {
-	margin-top: 45px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
-
-.homepage .popular-flowers-frame .category-title {
-	text-align: center;
-	font-family: 'Roboto Serif';
-	font-size: 36px;
-	font-style: normal;
-	font-weight: 600;
-	line-height: normal;
-	letter-spacing: 1.44px;
-	color: #000;
-}
-
-.homepage .popular-flowers-frame .cards-frame {
-	width: 100%;
-	margin-top: 43px;
-	display: flex;
-	flex-direction: row;
-	justify-content: space-between;
-}
-
-.homepage .popular-flowers-frame .cards-frame .card {
-	min-height: 430px;
-	min-width: 300px;
-	cursor: pointer;
-}
-
-.homepage .popular-flowers-frame .cards-frame .card .card-cover {
-	background:
-		linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 200px),
-		linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 300px);
+@media (prefers-reduced-motion: reduce) {
+	.flora-main *,
+	.flora-header *,
+	.flora-header,
+	.flora-header::after,
+	.flora-drawer,
+	.flora-drawer-backdrop {
+		animation: none !important;
+		transition: none !important;
+	}
+	.flora-image-link:hover img {
+		transform: none;
+	}
 }

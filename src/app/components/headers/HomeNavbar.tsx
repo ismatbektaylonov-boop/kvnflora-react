@@ -1,90 +1,221 @@
-import { Container } from '@mui/material'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import { Stack } from '@mui/system'
-import { NavLink } from 'react-router-dom'
+import ArrowForward from '@mui/icons-material/ArrowForward'
+import Close from '@mui/icons-material/Close'
+import PersonOutlined from '@mui/icons-material/PersonOutlined'
+import Search from '@mui/icons-material/Search'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import Drawer from '@mui/material/Drawer'
+import { useEffect, useId, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { flowerEdits } from '../../screens/homePage/editorial'
+import type { FlowerEditId } from '../../screens/homePage/editorial'
 import Basket from './Basket'
 
-export function HomeNavbar() {
-	const authUser = null
+function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 	return (
-		<div className='home-navbar'>
-			<Container className='navbar-container'>
-				<Stack className='menu'>
-					<Box>
-						<NavLink className='brand-link' to='/'>
-							<img
-								className='brand-logo'
-								src='/icons/kvnflora-logo.png'
-								alt=''
-							/>
-							KVN FLORA
-						</NavLink>
-					</Box>
-					<Stack className='links'>
-						<Box className={'hover-line'}>
-							<NavLink to='/'>Home</NavLink>
-						</Box>
-						<Box className={'hover-line'}>
-							<NavLink to='/products'>Products</NavLink>
-						</Box>
-						{authUser ? (
-							<Box className={'hover-line'}>
-								<NavLink to='/orders'>Orders</NavLink>
-							</Box>
-						) : null}
-						{authUser ? (
-							<Box className={'hover-line'}>
-								<NavLink to='/member-page'>My Page</NavLink>
-							</Box>
-						) : null}
-						<Box className={'hover-line'}>
-							<NavLink to='/help'>Help</NavLink>
-						</Box>
+		<>
+			<NavLink to='/' end onClick={onSelect}>
+				Home
+			</NavLink>
+			<NavLink to='/products' onClick={onSelect}>
+				Shop
+			</NavLink>
+			<a href='#collections' onClick={onSelect}>
+				Collections
+			</a>
+			<a href='#bouquets' onClick={onSelect}>
+				Bouquet Inspiration
+			</a>
+			<a href='#about-kvnflora' onClick={onSelect}>
+				About Us
+			</a>
+		</>
+	)
+}
 
-						{/* BASKET */}
+export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
+	const [drawerOpen, setDrawerOpen] = useState(false)
+	const [panel, setPanel] = useState<'search' | 'favorites' | null>(null)
+	const [query, setQuery] = useState('')
+	const [scrolled, setScrolled] = useState(false)
+	const dialogTitle = useId()
+	const menuId = useId()
+
+	useEffect(() => {
+		function syncScroll() {
+			setScrolled(window.scrollY >= 40)
+		}
+
+		syncScroll()
+		window.addEventListener('scroll', syncScroll, { passive: true })
+		return () => window.removeEventListener('scroll', syncScroll)
+	}, [])
+
+	const normalizedQuery = query.trim().toLowerCase()
+	const results = flowerEdits.filter((edit) =>
+		panel === 'favorites'
+			? saved.includes(edit.id)
+			: `${edit.name} ${edit.description}`.toLowerCase().includes(normalizedQuery),
+	)
+
+	function openSearch() {
+		setQuery('')
+		setPanel('search')
+	}
+
+	function closeDrawer() {
+		setDrawerOpen(false)
+	}
+
+	return (
+		<>
+			<a className='flora-skip-link' href='#main-content'>
+				Skip to content
+			</a>
+			<header className={`flora-header${scrolled ? ' flora-header--scrolled' : ''}`}>
+				<div className='flora-shell flora-header__inner'>
+					<button
+						type='button'
+						className='flora-icon-button flora-header__menu'
+						aria-label='Open navigation'
+						aria-expanded={drawerOpen}
+						aria-controls={drawerOpen ? menuId : undefined}
+						onClick={() => setDrawerOpen(true)}
+					>
+						<svg viewBox='0 0 28 28' fill='none' aria-hidden='true'>
+							<path d='M3 7h20M3 14h24M3 21h17' stroke='currentColor' strokeWidth='1.4' />
+						</svg>
+					</button>
+					<Link className='flora-brand' to='/'>
+						<img
+							src={`${import.meta.env.BASE_URL}icons/kvnflora-mark.png`}
+							width={34}
+							height={34}
+							alt=''
+						/>
+						<span>KvnFlora</span>
+					</Link>
+					<div className='flora-header__actions'>
+						<button
+							type='button'
+							className='flora-icon-button'
+							aria-label='Search'
+							onClick={openSearch}
+						>
+							<Search />
+						</button>
+						<Link
+							className='flora-icon-button flora-header__account'
+							to='/member-page'
+							aria-label='Account'
+						>
+							<PersonOutlined />
+						</Link>
 						<Basket />
+					</div>
+				</div>
+			</header>
 
-						{!authUser ? (
-							<Box>
-								<Button
-									className='login-button'
-									variant='contained'
-									style={{ background: '#3776CC', color: '#f8f8ff' }}
-								>
-									Login
-								</Button>
-							</Box>
-						) : (
-							<img
-								className='user-avatar'
-								src='/icons/default-user.png'
-								alt='Default profile'
-							/>
-						)}
-					</Stack>
-				</Stack>
+			<Drawer
+				open={drawerOpen}
+				onClose={closeDrawer}
+				slotProps={{
+					backdrop: { className: 'flora-drawer-backdrop' },
+					paper: {
+						id: menuId,
+						className: 'flora-drawer',
+						role: 'dialog',
+						'aria-label': 'Site navigation',
+						'aria-modal': true,
+					},
+				}}
+			>
+				<div className='flora-drawer__top'>
+					<span className='flora-brand'>KvnFlora</span>
+					<button
+						type='button'
+						className='flora-icon-button'
+						aria-label='Close navigation'
+						onClick={closeDrawer}
+					>
+						<Close />
+					</button>
+				</div>
+				<nav aria-label='Main navigation' className='flora-drawer__nav'>
+					<HomeLinks onSelect={closeDrawer} />
+					<Link to='/help' onClick={closeDrawer}>
+						Help
+					</Link>
+					<Link to='/member-page' onClick={closeDrawer}>
+						Account
+					</Link>
+					<button
+						type='button'
+						onClick={() => {
+							closeDrawer()
+							setPanel('favorites')
+						}}
+					>
+						Favorites
+					</button>
+				</nav>
+			</Drawer>
 
-				<Stack className='header-frame'>
-					<Stack className='detail'>
-						<Box className={'head-main-txt'}>
-							Discover the beauty of flowers
-						</Box>
-						<Box className={'wel-txt'}>The choice, not just a choice</Box>
-						<Box className={'service-txt'}>24 hours service</Box>
-						<Box className={'signup'}>
-							{!authUser ? (
-								<Button variant={'contained'} className={'signup-button'}>
-									SIGN UP
-								</Button>
-							) : null}
-						</Box>
-					</Stack>
-					<Box className='logo-frame'>
-						<div className='logo-img'></div>
-					</Box>
-				</Stack>
-			</Container>
-		</div>
+			<Dialog
+				open={panel !== null}
+				onClose={() => setPanel(null)}
+				aria-labelledby={dialogTitle}
+				fullWidth
+				maxWidth='xs'
+				slotProps={{ paper: { className: 'flora-panel' } }}
+			>
+				<DialogTitle id={dialogTitle} className='flora-panel__title'>
+					{panel === 'favorites' ? 'Saved Flower Edits' : 'Search Flower Edits'}
+					<button
+						type='button'
+						className='flora-icon-button'
+						aria-label='Close panel'
+						onClick={() => setPanel(null)}
+					>
+						<Close />
+					</button>
+				</DialogTitle>
+				<DialogContent>
+					{panel === 'search' && (
+						<input
+							className='flora-search'
+							type='search'
+							aria-label='Search flower edits'
+							placeholder='Try tulips or roses'
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							autoFocus
+						/>
+					)}
+					{results.length ? (
+						<ul
+							className='flora-panel__results'
+							aria-label={panel === 'favorites' ? 'Saved edits' : 'Matching edits'}
+						>
+							{results.map((edit) => (
+								<li key={edit.id}>
+									<a href={`#${edit.id}`} onClick={() => setPanel(null)}>
+										{edit.name}
+										<ArrowForward />
+									</a>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className='flora-panel__empty' role='status'>
+							{panel === 'favorites'
+								? 'Save a flower edit to find it here.'
+								: 'No flower edits match your search.'}
+						</p>
+					)}
+				</DialogContent>
+			</Dialog>
+		</>
 	)
 }

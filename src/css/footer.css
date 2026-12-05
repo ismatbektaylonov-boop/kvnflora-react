@@ -1,94 +1,71 @@
-.foot-desc-txt {
-	margin-top: 22px;
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 400;
-	font-size: 16px;
-	line-height: 34px;
-	color: #e3c08d;
+.flora-footer {
+	background: var(--flora-deep);
+	color: var(--flora-white);
+	padding-block: clamp(42px, 7vw, 90px) 20px;
 }
 
-.sns-context {
-	margin-top: 17px;
-	width: 137px;
-	display: flex;
-	flex-direction: row;
-	justify-content: space-between;
+.flora-footer__main {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+	gap: 28px;
+	padding-bottom: clamp(32px, 5vw, 62px);
 }
 
-.foot-category-title {
-	width: 106px;
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 600;
-	font-size: 24px;
-	line-height: 34px;
-	color: #c5c8c9;
+.flora-footer .flora-brand {
+	color: var(--flora-white);
+}
+.flora-footer .flora-brand img {
+	background: var(--flora-mist);
+	border-radius: 50%;
+}
+.flora-footer__intro p {
+	max-width: 31ch;
+	margin-top: 0.9rem;
+	color: var(--flora-sage);
+	font-size: 0.91rem;
+	line-height: 1.6;
+}
+.flora-footer nav {
+	display: grid;
+	align-content: start;
+	justify-items: start;
+	gap: 8px;
+}
+.flora-footer nav h2 {
+	margin: 0 0 6px;
+	font: 650 1.6rem/1 var(--flora-serif);
+}
+.flora-footer nav a {
+	min-height: 28px;
+	color: var(--flora-sage);
+	font-size: 0.85rem;
+}
+.flora-footer nav a:hover {
+	color: var(--flora-white);
+	text-decoration: underline;
+}
+.flora-footer :focus-visible {
+	outline-color: var(--flora-sage);
+}
+.flora-footer__copyright {
+	border-top: 1px solid rgb(220 232 213 / 35%);
+	margin: 0;
+	padding-top: 16px;
+	color: var(--flora-sage);
+	font-size: 0.72rem;
 }
 
-.foot-category-link {
-	margin-top: 20px;
-	height: 170px;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	height: 170px;
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 400;
-	font-size: 16px;
-	line-height: 34px;
-}
-
-.foot-category-link a {
-	color: #e3c08d;
-	text-decoration: none;
-	cursor: pointer;
-}
-
-.find-us {
-	display: flex;
-	flex-direction: row;
-}
-
-.find-us span {
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 700;
-	font-size: 18px;
-	line-height: 34px;
-	color: #c5c8c9;
-}
-
-.find-us div {
-	margin-left: 10px;
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 400;
-	font-size: 16px;
-	line-height: 34px;
-	color: #e3c08d;
-}
-
-.copyright-txt {
-	margin-top: 17px;
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 400;
-	font-size: 16px;
-	line-height: 34px;
-	color: #e3c08d;
-}
-
-.foot-category-title:after {
-	display: block;
-	content: '';
-	border-bottom: solid 2px #d7b686;
-	transform: scaleX(0);
-	transition: transform 250ms ease-in-out;
-	transform-origin: 0% 50%;
-}
-
-.foot-category-title:hover:after {
-	transform: scaleX(1);
+@media (max-width: 620px) {
+	.flora-footer__main {
+		grid-template-columns: 1fr 1fr;
+		gap: 22px;
+	}
+	.flora-footer__intro {
+		grid-column: 1 / -1;
+	}
+	.flora-footer nav a {
+		display: flex;
+		min-height: 44px;
+		align-items: center;
+	}
 }
