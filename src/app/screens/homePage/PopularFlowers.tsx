@@ -1,8 +1,8 @@
-import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import Favorite from '@mui/icons-material/Favorite'
+import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import { FlowerImage } from './Hero'
-import { flowerEdits } from './editorial'
 import type { FlowerEditId } from './editorial'
+import { flowerEdits } from './editorial'
 
 export default function PopularFlowers({
 	saved,
@@ -19,15 +19,19 @@ export default function PopularFlowers({
 		>
 			<div className='flora-section-heading'>
 				<h2 id='flora-collections-title'>Find Your Perfect Bloom</h2>
-				<p>Discover flowers for every feeling, every occasion, and every space.</p>
+				<p>
+					Discover flowers for every feeling, every occasion, and every space.
+				</p>
 			</div>
 			<div className='flora-collection-grid'>
-				{flowerEdits.map((edit) => {
+				{flowerEdits.map(edit => {
 					const isSaved = saved.includes(edit.id)
 
 					return (
 						<article className='flora-collection' id={edit.id} key={edit.id}>
-							<div className={`flora-collection__image flora-collection__image--${edit.id}`}>
+							<div
+								className={`flora-collection__image flora-collection__image--${edit.id}`}
+							>
 								<FlowerImage image={edit.image} alt={edit.alt} lazy />
 							</div>
 							<button

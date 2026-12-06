@@ -21,8 +21,8 @@ export default function Advertisement() {
 					<em>Your Story.</em>
 				</h2>
 				<p>
-					Start with a flower you love. Pair it with seasonal stems and fresh greenery for an
-					arrangement that feels like you.
+					Start with a flower you love. Pair it with seasonal stems and fresh
+					greenery for an arrangement that feels like you.
 				</p>
 				<a className='flora-text-link' href={`#${roses.id}`}>
 					See the bouquet edit <ArrowForward />

@@ -24,16 +24,25 @@
 }
 
 .other-navbar .navbar-container .menu .links {
-	min-width: 700px;
 	display: flex;
 	flex-direction: row;
 	justify-content: space-between;
 	align-items: center;
+	gap: clamp(8px, 3vw, 42px);
+	font-family: var(--flora-sans);
 }
 
 .other-navbar .navbar-container .menu .links .login-button {
-	background: #3776cc;
-	color: #f8f8ff;
+	display: inline-flex;
+	min-height: 42px;
+	align-items: center;
+	padding-inline: 1rem;
+	border: 0;
+	border-radius: 2px;
+	background: var(--hero-accent);
+	color: var(--flora-deep);
+	font-weight: 700;
+	cursor: pointer;
 }
 
 .other-navbar .navbar-container .menu .user-avatar {
@@ -44,6 +53,10 @@
 
 .other-navbar a {
 	text-decoration: none;
+}
+
+.other-navbar .flora-brand {
+	color: var(--flora-white);
 }
 
 .other-navbar .hover-line a {
@@ -75,3 +88,28 @@
 
 .other-navbar .flora-icon-button { color: #f8f8ff; }
 .other-navbar .flora-icon-button:hover { color: #123c32; }
+
+.other-navbar :focus-visible {
+	outline: 2px solid var(--flora-sage);
+	outline-offset: 3px;
+}
+
+@media (max-width: 820px) {
+	.other-navbar {
+		height: auto;
+		padding-block: 1rem 1.4rem;
+	}
+	.other-navbar .navbar-container {
+		margin-top: 0;
+	}
+	.other-navbar .navbar-container .menu {
+		height: auto;
+		align-items: flex-start;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+	.other-navbar .navbar-container .menu .links {
+		justify-content: flex-start;
+		flex-wrap: wrap;
+	}
+}

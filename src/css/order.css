@@ -1,0 +1,44 @@
+.flora-order-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-bottom: 1.5rem;
+}
+
+.flora-order-filter button {
+	min-height: 44px;
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--flora-line);
+	background: var(--flora-white);
+	color: var(--flora-deep);
+	font: inherit;
+}
+
+.flora-order-filter button[aria-pressed='true'] {
+	background: var(--flora-deep);
+	color: var(--flora-white);
+}
+
+.flora-orders-list {
+	display: grid;
+	gap: 1rem;
+	max-width: 700px;
+	padding: 0;
+	list-style: none;
+}
+
+.flora-orders-list > li {
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--flora-line);
+	background: var(--flora-white);
+}
+
+.flora-orders-list .flora-actions {
+	justify-content: space-between;
+	margin-top: 0;
+}
+
+.flora-orders-list h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}

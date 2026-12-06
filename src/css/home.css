@@ -296,7 +296,10 @@
 	max-width: 1472px;
 	min-height: clamp(680px, 53.6vw, 810px);
 	display: grid;
-	grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.91fr) minmax(0, 0.89fr) minmax(0, 1.01fr);
+	grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.91fr) minmax(
+			0,
+			0.89fr
+		) minmax(0, 1.01fr);
 	grid-template-areas: 'hanging tulips roses feature' 'intro tulips roses feature';
 	grid-template-rows: minmax(clamp(350px, 32vw, 470px), auto) 1fr;
 	column-gap: var(--hero-column-gap);
@@ -598,6 +601,27 @@
 }
 .flora-hero__seal span {
 	max-width: 8ch;
+}
+
+.flora-community {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	padding: 0;
+	list-style: none;
+}
+
+.flora-community li {
+	display: grid;
+	justify-items: start;
+	gap: 0.75rem;
+	padding: 1rem;
+	background: var(--flora-mist);
+}
+
+.flora-community img {
+	border-radius: 50%;
+	object-fit: cover;
 }
 
 .flora-collections {

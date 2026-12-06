@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react'
 import '../../../css/home.css'
 import { HomeNavbar } from '../../components/headers/HomeNavbar'
+import { useAppDispatch } from '../../hooks'
+import { productService } from '../../services/ProductService'
+import ActiveUsers from './ActiveUsers'
 import Advertisement from './Advertisement'
-import { flowerEdits } from './editorial'
 import type { FlowerEditId } from './editorial'
+import { flowerEdits } from './editorial'
+import Events from './Events'
 import Hero from './Hero'
+import NewFlowers from './NewFlowers'
 import PopularFlowers from './PopularFlowers'
+import { setNewFlowers, setPopularFlowers } from './slice'
 
 const savedEditsKey = 'kvnflora.saved-flower-edits'
 
 function readSavedEdits(): FlowerEditId[] {
 	try {
-		const stored: unknown = JSON.parse(window.localStorage.getItem(savedEditsKey) ?? '[]')
+		const stored: unknown = JSON.parse(
+			window.localStorage.getItem(savedEditsKey) ?? '[]',
+		)
 		return Array.isArray(stored)
 			? flowerEdits.filter(({ id }) => stored.includes(id)).map(({ id }) => id)
 			: []
@@ -22,6 +30,32 @@ function readSavedEdits(): FlowerEditId[] {
 
 export default function HomePage() {
 	const [saved, setSaved] = useState(readSavedEdits)
+	const dispatch = useAppDispatch()
+
+	useEffect(() => {
+		const controller = new AbortController()
+		void productService
+			.getProducts({ page: 1, limit: 12 }, controller.signal)
+			.then(
+				products => {
+					if (controller.signal.aborted) return
+					dispatch(setNewFlowers(products.slice(0, 4)))
+					const popular = products
+						.filter(product => (product.productViews ?? 0) > 0)
+						.sort(
+							(left, right) =>
+								(right.productViews ?? 0) - (left.productViews ?? 0),
+						)
+					dispatch(setPopularFlowers(popular.slice(0, 4)))
+				},
+				() => {
+					if (controller.signal.aborted) return
+					dispatch(setNewFlowers([]))
+					dispatch(setPopularFlowers([]))
+				},
+			)
+		return () => controller.abort()
+	}, [dispatch])
 
 	useEffect(() => {
 		try {
@@ -32,8 +66,10 @@ export default function HomePage() {
 	}, [saved])
 
 	function toggleSaved(id: FlowerEditId) {
-		setSaved((previous) =>
-			previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+		setSaved(previous =>
+			previous.includes(id)
+				? previous.filter(item => item !== id)
+				: [...previous, id],
 		)
 	}
 
@@ -52,8 +88,9 @@ export default function HomePage() {
 					<div className='flora-story__copy'>
 						<h2 id='flora-story-title'>More Than Flowers</h2>
 						<p>
-							At KvnFlora, we believe flowers express the things words sometimes cannot. Every
-							arrangement is an opportunity to share beauty, warmth, and meaningful moments.
+							At KvnFlora, we believe flowers express the things words sometimes
+							cannot. Every arrangement is an opportunity to share beauty,
+							warmth, and meaningful moments.
 						</p>
 					</div>
 					<img
@@ -65,6 +102,9 @@ export default function HomePage() {
 						decoding='async'
 					/>
 				</section>
+				<NewFlowers />
+				<ActiveUsers />
+				<Events />
 			</main>
 		</>
 	)

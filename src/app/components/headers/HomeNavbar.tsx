@@ -8,8 +8,9 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Drawer from '@mui/material/Drawer'
 import { useEffect, useId, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { flowerEdits } from '../../screens/homePage/editorial'
+import { useGlobals } from '../../hooks/useGlobals'
 import type { FlowerEditId } from '../../screens/homePage/editorial'
+import { flowerEdits } from '../../screens/homePage/editorial'
 import Basket from './Basket'
 
 function HomeLinks({ onSelect }: { onSelect?: () => void }) {
@@ -35,6 +36,7 @@ function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 }
 
 export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
+	const { authMember, authLoading, setAuthDialog } = useGlobals()
 	const [drawerOpen, setDrawerOpen] = useState(false)
 	const [panel, setPanel] = useState<'search' | 'favorites' | null>(null)
 	const [query, setQuery] = useState('')
@@ -53,10 +55,12 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 	}, [])
 
 	const normalizedQuery = query.trim().toLowerCase()
-	const results = flowerEdits.filter((edit) =>
+	const results = flowerEdits.filter(edit =>
 		panel === 'favorites'
 			? saved.includes(edit.id)
-			: `${edit.name} ${edit.description}`.toLowerCase().includes(normalizedQuery),
+			: `${edit.name} ${edit.description}`
+					.toLowerCase()
+					.includes(normalizedQuery),
 	)
 
 	function openSearch() {
@@ -73,7 +77,9 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 			<a className='flora-skip-link' href='#main-content'>
 				Skip to content
 			</a>
-			<header className={`flora-header${scrolled ? ' flora-header--scrolled' : ''}`}>
+			<header
+				className={`flora-header${scrolled ? ' flora-header--scrolled' : ''}`}
+			>
 				<div className='flora-shell flora-header__inner'>
 					<button
 						type='button'
@@ -84,7 +90,11 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 						onClick={() => setDrawerOpen(true)}
 					>
 						<svg viewBox='0 0 28 28' fill='none' aria-hidden='true'>
-							<path d='M3 7h20M3 14h24M3 21h17' stroke='currentColor' strokeWidth='1.4' />
+							<path
+								d='M3 7h20M3 14h24M3 21h17'
+								stroke='currentColor'
+								strokeWidth='1.4'
+							/>
 						</svg>
 					</button>
 					<Link className='flora-brand' to='/'>
@@ -105,13 +115,25 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 						>
 							<Search />
 						</button>
-						<Link
-							className='flora-icon-button flora-header__account'
-							to='/member-page'
-							aria-label='Account'
-						>
-							<PersonOutlined />
-						</Link>
+						{authMember ? (
+							<Link
+								className='flora-icon-button flora-header__account'
+								to='/member-page'
+								aria-label='Account'
+							>
+								<PersonOutlined />
+							</Link>
+						) : (
+							<button
+								type='button'
+								className='flora-icon-button flora-header__account'
+								aria-label='Account'
+								disabled={authLoading}
+								onClick={() => setAuthDialog('login')}
+							>
+								<PersonOutlined />
+							</button>
+						)}
 						<Basket />
 					</div>
 				</div>
@@ -150,6 +172,22 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 					<Link to='/member-page' onClick={closeDrawer}>
 						Account
 					</Link>
+					{authMember ? (
+						<Link to='/orders' onClick={closeDrawer}>
+							My Orders
+						</Link>
+					) : (
+						<button
+							type='button'
+							disabled={authLoading}
+							onClick={() => {
+								closeDrawer()
+								setAuthDialog('signup')
+							}}
+						>
+							Create an Account
+						</button>
+					)}
 					<button
 						type='button'
 						onClick={() => {
@@ -189,16 +227,18 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 							aria-label='Search flower edits'
 							placeholder='Try tulips or roses'
 							value={query}
-							onChange={(event) => setQuery(event.target.value)}
+							onChange={event => setQuery(event.target.value)}
 							autoFocus
 						/>
 					)}
 					{results.length ? (
 						<ul
 							className='flora-panel__results'
-							aria-label={panel === 'favorites' ? 'Saved edits' : 'Matching edits'}
+							aria-label={
+								panel === 'favorites' ? 'Saved edits' : 'Matching edits'
+							}
 						>
-							{results.map((edit) => (
+							{results.map(edit => (
 								<li key={edit.id}>
 									<a href={`#${edit.id}`} onClick={() => setPanel(null)}>
 										{edit.name}

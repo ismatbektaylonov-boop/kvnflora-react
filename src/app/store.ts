@@ -1,17 +1,23 @@
-import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
-import counterReducer from '../features/counter/counterSlice';
+import { configureStore, type Action, type ThunkAction } from '@reduxjs/toolkit'
+import counterReducer from '../features/counter/counterSlice'
+import homePageReducer from './screens/homePage/slice'
+import ordersPageReducer from './screens/ordersPage/slice'
+import productsPageReducer from './screens/productsPage/slice'
 
 export const store = configureStore({
-  reducer: {
-    counter: counterReducer,
-  },
-});
+	reducer: {
+		counter: counterReducer,
+		homePage: homePageReducer,
+		productsPage: productsPageReducer,
+		ordersPage: ordersPageReducer,
+	},
+})
 
-export type AppDispatch = typeof store.dispatch;
-export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch
+export type RootState = ReturnType<typeof store.getState>
 export type AppThunk<ReturnType = void> = ThunkAction<
-  ReturnType,
-  RootState,
-  unknown,
-  Action<string>
->;
+	ReturnType,
+	RootState,
+	unknown,
+	Action<string>
+>

@@ -1,0 +1,52 @@
+.flora-account-panel {
+	max-width: 560px;
+	padding: clamp(20px, 4vw, 38px);
+	border: 1px solid var(--flora-line);
+	background: var(--flora-white);
+}
+
+.flora-auth-dialog {
+	position: relative;
+}
+
+.flora-auth-dialog h2 {
+	padding-inline-end: 2rem;
+}
+
+.flora-auth-close {
+	position: absolute;
+	inset-block-start: 0.5rem;
+	inset-inline-end: 0.5rem;
+}
+
+.flora-form {
+	display: grid;
+	gap: 1rem;
+}
+
+.flora-form label {
+	display: grid;
+	gap: 0.35rem;
+	min-width: 0;
+}
+
+.flora-form input,
+.flora-form textarea {
+	max-width: 100%;
+}
+
+.flora-form + .flora-text-link {
+	margin-top: 0.9rem;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.flora-account-avatar {
+	display: block;
+	margin-bottom: 1rem;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	object-fit: cover;
+}
