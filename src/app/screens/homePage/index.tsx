@@ -5,6 +5,7 @@ import { useAppDispatch } from '../../hooks'
 import { productService } from '../../services/ProductService'
 import ActiveUsers from './ActiveUsers'
 import Advertisement from './Advertisement'
+import Categories from './Categories'
 import type { FlowerEditId } from './editorial'
 import { flowerEdits } from './editorial'
 import Events from './Events'
@@ -78,6 +79,7 @@ export default function HomePage() {
 			<HomeNavbar saved={saved} />
 			<main className='homepage flora-main' id='main-content' tabIndex={-1}>
 				<Hero />
+				<Categories />
 				<PopularFlowers saved={saved} onToggle={toggleSaved} />
 				<Advertisement />
 				<section

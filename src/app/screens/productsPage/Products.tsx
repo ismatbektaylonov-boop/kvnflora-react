@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { ProductCollection } from '../../../lib/enums/product.enum'
-import type { ProductInquiry } from '../../../lib/types/product'
+import { useSearchParams } from 'react-router-dom'
+import { productCollections } from '../../../lib/data/productCollections'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useLoad } from '../../hooks/useLoad'
 import { productService } from '../../services/ProductService'
@@ -13,30 +13,28 @@ const pageSize = 12
 export default function Products() {
 	const dispatch = useAppDispatch()
 	const products = useAppSelector(selectProducts)
-	const [query, setQuery] = useState<Omit<ProductInquiry, 'limit'>>({
-		search: '',
-		page: 1,
-	})
-	const [collections, setCollections] = useState<ProductCollection[]>([])
+	const [params, setParams] = useSearchParams()
+	const collectionSlug = params.get('collection')
+	const collection = productCollections.find(({ slug }) => slug === collectionSlug)
+	const productCollection = collection?.value
+	const searchTerm = params.get('search')?.trim().slice(0, 100) ?? ''
+	const requestedPage = Number(params.get('page'))
+	const page =
+		Number.isSafeInteger(requestedPage) && requestedPage > 0 &&
+		Number.isSafeInteger((requestedPage - 1) * pageSize)
+			? requestedPage
+			: 1
 	const [sort, setSort] = useState('newest')
 	const load = useCallback(
 		async (signal: AbortSignal) => {
 			const data = await productService.getProducts(
-				{ ...query, limit: pageSize },
+				{ search: searchTerm, page, productCollection, limit: pageSize },
 				signal,
 			)
 			if (signal.aborted) return
 			dispatch(setProducts(data))
-			setCollections(previous => [
-				...new Set([
-					...previous,
-					...data
-						.map(product => product.productCollection)
-						.filter(value => Object.values(ProductCollection).includes(value)),
-				]),
-			])
 		},
-		[dispatch, query],
+		[dispatch, page, productCollection, searchTerm],
 	)
 	const { loading, error, retry } = useLoad(
 		load,
@@ -52,12 +50,22 @@ export default function Products() {
 								(right.productViews ?? 0) - (left.productViews ?? 0),
 				)
 
+	function updateCatalogParam(key: 'collection' | 'search' | 'page', value: string) {
+		setParams(previous => {
+			const next = new URLSearchParams(previous)
+			if (value) next.set(key, value)
+			else next.delete(key)
+			if (key !== 'page') next.delete('page')
+			return next
+		})
+	}
+
 	function search(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 		const search = String(
 			new FormData(event.currentTarget).get('search') ?? '',
 		).trim()
-		setQuery(previous => ({ ...previous, search, page: 1 }))
+		updateCatalogParam('search', search)
 	}
 
 	return (
@@ -72,9 +80,11 @@ export default function Products() {
 				<label htmlFor='catalog-search'>Search flowers</label>
 				<div className='flora-actions'>
 					<input
+						key={searchTerm}
 						id='catalog-search'
 						type='search'
 						name='search'
+						defaultValue={searchTerm}
 						maxLength={100}
 					/>
 					<button type='submit' className='flora-button'>
@@ -82,34 +92,22 @@ export default function Products() {
 					</button>
 				</div>
 			</form>
-			{(collections.length > 1 || products.length > 1) && (
-				<div className='flora-actions flora-catalog-controls'>
-					{collections.length > 1 && (
-						<label>
-							Collection
-							<select
-								value={query.productCollection ?? ''}
-								onChange={event => {
-									const productCollection = (event.target.value ||
-										undefined) as ProductCollection | undefined
-									setQuery(previous => ({
-										...previous,
-										productCollection,
-										page: 1,
-									}))
-								}}
-							>
-								<option value=''>All collections</option>
-								{collections.map(value => (
-									<option key={value} value={value}>
-										{value === ProductCollection.DISH
-											? 'Flowers'
-											: value[0] + value.slice(1).toLowerCase()}
-									</option>
-								))}
-							</select>
-						</label>
-					)}
+			<div className='flora-actions flora-catalog-controls'>
+				<label>
+					Collection
+					<select
+						value={collection?.slug ?? ''}
+						onChange={event => updateCatalogParam('collection', event.target.value)}
+					>
+						<option value=''>All collections</option>
+						{productCollections.map(({ slug, label }) => (
+							<option key={slug} value={slug}>
+								{label}
+							</option>
+						))}
+					</select>
+				</label>
+				{products.length > 1 && (
 					<label>
 						Sort this page
 						<select
@@ -121,8 +119,8 @@ export default function Products() {
 							<option value='popular'>Most viewed</option>
 						</select>
 					</label>
-				</div>
-			)}
+				)}
+			</div>
 			{loading ? (
 				<p role='status'>Loading flowers…</p>
 			) : error ? (
@@ -140,29 +138,31 @@ export default function Products() {
 				</div>
 			) : (
 				<p role='status'>
-					{query.search || query.productCollection
+					{searchTerm
 						? 'No flowers match your search.'
-						: 'No flowers are available right now.'}
+						: collection
+							? 'No products are available in this collection right now.'
+							: 'No flowers are available right now.'}
 				</p>
 			)}
 			{!loading &&
 				!error &&
-				(query.page > 1 || products.length === pageSize) && (
+				(page > 1 || products.length === pageSize) && (
 					<div className='flora-actions' aria-label='Catalog pages'>
 						<button
 							className='flora-button'
 							type='button'
-							disabled={query.page === 1}
-							onClick={() => setQuery({ ...query, page: query.page - 1 })}
+							disabled={page === 1}
+							onClick={() => updateCatalogParam('page', page === 2 ? '' : String(page - 1))}
 						>
 							Previous
 						</button>
-						<span>Page {query.page}</span>
+						<span>Page {page}</span>
 						<button
 							className='flora-button'
 							type='button'
 							disabled={products.length < pageSize}
-							onClick={() => setQuery({ ...query, page: query.page + 1 })}
+							onClick={() => updateCatalogParam('page', String(page + 1))}
 						>
 							Next
 						</button>

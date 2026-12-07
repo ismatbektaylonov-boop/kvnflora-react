@@ -61,6 +61,23 @@ test('opens navigation from the header and marks the current route in the drawer
   expect(navigation.getByRole('link', { name: 'Shop' })).not.toHaveAttribute('aria-current');
 });
 
+test.each([
+  ['Bouquets', 'bouquets', ProductCollection.DISH],
+  ['Plants', 'plants', ProductCollection.DESERT],
+])('opens the filtered catalog from the %s card', async (name, slug, productCollection) => {
+  const user = userEvent.setup();
+  renderApp('/');
+
+  const categories = screen.getByRole('region', { name: 'Categories' });
+  await user.click(within(categories).getByRole('link', { name: `Shop ${name}` }));
+  expect(await screen.findByRole('combobox', { name: 'Collection' })).toHaveValue(slug);
+  await screen.findByText('No products are available in this collection right now.');
+  expect(productService.getProducts).toHaveBeenLastCalledWith(
+    expect.objectContaining({ page: 1, productCollection }),
+    expect.any(AbortSignal),
+  );
+});
+
 test('searches flower edits and shows a saved edit in favorites', async () => {
   const user = userEvent.setup();
   renderApp('/');

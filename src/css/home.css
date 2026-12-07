@@ -603,6 +603,219 @@
 	max-width: 8ch;
 }
 
+.flora-categories {
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	padding-block: clamp(3.25rem, 6vw, 6rem) clamp(3.75rem, 7vw, 6.75rem);
+	background: #fcfbf8;
+}
+
+.flora-categories::before,
+.flora-categories::after {
+	position: absolute;
+	z-index: -1;
+	width: clamp(10rem, 22vw, 23rem);
+	aspect-ratio: 4 / 3;
+	background: url('/img/home/hero-decorative-palm.webp') center / contain no-repeat;
+	filter: blur(6px);
+	opacity: 0.19;
+	pointer-events: none;
+	content: '';
+}
+
+.flora-categories::before {
+	top: -3%;
+	left: -9%;
+	transform: rotate(-18deg);
+}
+
+.flora-categories::after {
+	right: -9%;
+	bottom: -11%;
+	transform: rotate(155deg);
+}
+
+.flora-categories__heading {
+	text-align: center;
+}
+
+.flora-categories__heading h2 {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25em;
+	margin: 0;
+	padding-bottom: 0.4em;
+	color: var(--flora-deep);
+	font-size: clamp(2.25rem, 4.05vw, 3.6rem);
+	font-weight: 650;
+	letter-spacing: -0.045em;
+	line-height: 1.06;
+}
+
+.flora-categories__heading h2::after {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: 3rem;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--flora-accent);
+	transform: translateX(-50%);
+	content: '';
+}
+
+.flora-categories__heading svg {
+	color: #5a8847;
+	font-size: 0.84em;
+}
+
+.flora-categories__heading p {
+	margin: 0.85rem 0 0;
+	color: var(--flora-muted);
+	font-size: clamp(1rem, 1.65vw, 1.35rem);
+}
+
+.flora-categories__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(1.1rem, 2.4vw, 2rem);
+	margin-top: clamp(2.9rem, 5vw, 5rem);
+}
+
+.flora-category-card {
+	--category-wash: #f5e5e0;
+	--category-accent: #efd3ce;
+	display: grid;
+	grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+	min-height: clamp(16.5rem, 26vw, 24rem);
+	border: 1px solid #ebe9e3;
+	border-radius: clamp(1.4rem, 3vw, 2.5rem);
+	background: #fffefa;
+	box-shadow: 0 15px 34px rgb(41 55 45 / 8%);
+}
+
+.flora-category-card--plants {
+	--category-wash: #e8eee0;
+	--category-accent: #dce8d5;
+}
+
+.flora-category-card__art {
+	position: relative;
+	isolation: isolate;
+	min-width: 0;
+}
+
+.flora-category-card__art::before,
+.flora-category-card__art::after {
+	position: absolute;
+	z-index: -1;
+	border-radius: 47% 53% 55% 45% / 55% 47% 53% 45%;
+	content: '';
+}
+
+.flora-category-card__art::before {
+	inset: 9% 8% 10% 7%;
+	background: var(--category-wash);
+	transform: rotate(-14deg);
+}
+
+.flora-category-card__art::after {
+	inset: 42% 23% 5% 7%;
+	background: var(--category-accent);
+	transform: rotate(16deg);
+}
+
+.flora-category-card__art img {
+	position: absolute;
+	inset: auto 0 0.65rem;
+	width: calc(100% - 1.4rem);
+	height: calc(100% + 2.1rem);
+	margin-inline: auto;
+	object-fit: contain;
+	object-position: center bottom;
+}
+
+.flora-category-card__copy {
+	align-self: center;
+	min-width: 0;
+	padding: clamp(1.25rem, 3vw, 2.5rem) clamp(0.9rem, 2.3vw, 2.25rem) clamp(1.25rem, 3vw, 2.5rem) 0.25rem;
+}
+
+.flora-category-card .flora-category-card__icon {
+	margin-bottom: clamp(0.45rem, 1.2vw, 1rem);
+	color: var(--flora-deep);
+	font-size: clamp(2rem, 4.1vw, 3.6rem);
+}
+
+.flora-category-card h3 {
+	margin: 0;
+	color: var(--flora-deep);
+	font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+	font-weight: 750;
+	letter-spacing: -0.04em;
+	line-height: 1.1;
+}
+
+.flora-category-card p {
+	max-width: 19ch;
+	margin: 0.65rem 0 0;
+	color: var(--flora-muted);
+	font-size: clamp(0.91rem, 1.18vw, 1.1rem);
+	line-height: 1.45;
+}
+
+.flora-main .flora-category-card__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	min-height: 44px;
+	margin-top: clamp(1rem, 2.2vw, 1.85rem);
+	padding: 0.65rem clamp(0.7rem, 1.6vw, 1.4rem);
+	border-radius: 2rem;
+	background: var(--flora-green);
+	color: var(--flora-white);
+	font-size: clamp(0.81rem, 1.05vw, 1rem);
+	font-weight: 700;
+	line-height: 1.2;
+	transition: background-color 190ms ease;
+}
+
+.flora-main .flora-category-card__link:hover {
+	background: var(--flora-deep);
+}
+
+.flora-category-card__link svg {
+	flex: none;
+	font-size: 1.15em;
+}
+
+@media (max-width: 850px) {
+	.flora-categories__grid {
+		grid-template-columns: 1fr;
+		gap: 2rem;
+		max-width: 640px;
+		margin-inline: auto;
+	}
+}
+
+@media (max-width: 440px) {
+	.flora-category-card {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		min-height: 13rem;
+	}
+	.flora-category-card__art img {
+		inset-block-end: 1rem;
+		width: calc(100% - 0.55rem);
+	}
+	.flora-category-card__copy {
+		padding-right: 0.55rem;
+	}
+}
+
 .flora-community {
 	display: flex;
 	flex-wrap: wrap;

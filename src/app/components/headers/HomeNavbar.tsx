@@ -22,6 +22,9 @@ function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 			<NavLink to='/products' onClick={onSelect}>
 				Shop
 			</NavLink>
+			<a href='#categories' onClick={onSelect}>
+				Categories
+			</a>
 			<a href='#collections' onClick={onSelect}>
 				Collections
 			</a>
