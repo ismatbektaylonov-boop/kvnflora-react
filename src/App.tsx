@@ -30,18 +30,10 @@ function readSavedEdits(): FlowerEditId[] {
 }
 
 export default function App() {
-	const [saved, setSaved] = useState(readSavedEdits)
+	const [saved] = useState(readSavedEdits)
 	const { pathname, hash, key } = useLocation()
 	const navigationType = useNavigationType()
 	const previousPath = useRef(pathname)
-
-	useEffect(() => {
-		try {
-			window.localStorage.setItem(savedEditsKey, JSON.stringify(saved))
-		} catch {
-			// Favorites are still available for the current visit.
-		}
-	}, [saved])
 
 	useEffect(() => {
 		const pageChanged = previousPath.current !== pathname
@@ -53,10 +45,6 @@ export default function App() {
 		}
 	}, [pathname, hash, key, navigationType])
 
-	function toggleSaved(id: FlowerEditId) {
-		setSaved(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id])
-	}
-
 	return (
 		<ContextProvider>
 			<SiteNavbar saved={saved} />
@@ -65,7 +53,7 @@ export default function App() {
 				<Route path='/orders/*' element={<OrdersPage />} />
 				<Route path='/member-page/*' element={<UserPage />} />
 				<Route path='/help' element={<HelpPage />} />
-				<Route path='*' element={<HomePage saved={saved} onToggle={toggleSaved} />} />
+				<Route path='*' element={<HomePage />} />
 			</Switch>
 			<Footer />
 			<AuthenticationModal />

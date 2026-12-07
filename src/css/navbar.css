@@ -149,7 +149,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	font: 600 2.05rem/1 var(--flora-serif) !important;
+	font: 600 var(--flora-panel-title-size)/1.1 var(--flora-serif) !important;
 }
 .flora-search {
 	width: 100%;

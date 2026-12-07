@@ -4,17 +4,13 @@ import { productService } from '../../services/ProductService'
 import ActiveUsers from './ActiveUsers'
 import Advertisement from './Advertisement'
 import Categories from './Categories'
-import type { FlowerEditId } from './editorial'
 import Events from './Events'
 import Hero from './Hero'
 import NewFlowers from './NewFlowers'
 import PopularFlowers from './PopularFlowers'
 import { setNewFlowers, setPopularFlowers } from './slice'
 
-export default function HomePage({ saved, onToggle }: {
-	saved: FlowerEditId[]
-	onToggle: (id: FlowerEditId) => void
-}) {
+export default function HomePage() {
 	const dispatch = useAppDispatch()
 
 	useEffect(() => {
@@ -46,7 +42,7 @@ export default function HomePage({ saved, onToggle }: {
 		<main className='homepage flora-main' id='main-content' tabIndex={-1}>
 			<Hero />
 			<Categories />
-			<PopularFlowers saved={saved} onToggle={onToggle} />
+			<PopularFlowers />
 			<Advertisement />
 			<section
 				className='flora-story flora-shell'

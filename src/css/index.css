@@ -10,15 +10,15 @@
 	color: var(--flora-deep);
 	font-family: var(--flora-serif);
 	font-weight: 650;
-	line-height: 0.98;
+	line-height: 1.05;
 }
 
 .flora-content h1 {
-	font-size: clamp(3rem, 7vw, 5rem);
+	font-size: var(--flora-page-title-size);
 }
 
 .flora-account-panel h2 {
-	font-size: clamp(2rem, 4vw, 2.8rem);
+	font-size: var(--flora-panel-title-size);
 }
 
 .flora-actions {
@@ -47,12 +47,14 @@
 }
 
 .flora-content button:disabled,
+.flora-product button:disabled,
 .flora-basket button:disabled {
 	cursor: default;
 	opacity: 0.55;
 }
 
 .flora-content button:not(:disabled),
+.flora-product button:not(:disabled),
 .flora-basket button:not(:disabled) {
 	cursor: pointer;
 }

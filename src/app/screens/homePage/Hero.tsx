@@ -3,7 +3,7 @@ import Add from '@mui/icons-material/Add'
 import { Link } from 'react-router-dom'
 import { flowerEdits, heroImages } from './editorial'
 
-export function FlowerImage({
+function FlowerImage({
 	image,
 	alt,
 	lazy = false,
@@ -55,22 +55,22 @@ export default function Hero() {
 				</Link>
 			</div>
 
-			<figure className='flora-hero__tulips flora-hero__photo'>
-				<a href={`#${tulips.id}`} className='flora-image-link'>
+			<figure id={tulips.id} className='flora-hero__tulips flora-hero__photo'>
+				<Link to='/products?collection=bouquets' className='flora-image-link' aria-label='Browse bouquets'>
 					<FlowerImage image={tulips.image} alt={tulips.alt} priority />
-				</a>
+				</Link>
 			</figure>
 
-			<figure className='flora-hero__roses flora-hero__photo'>
+			<figure id={roses.id} className='flora-hero__roses flora-hero__photo'>
 				<p className='flora-hero__description'>
 					Fresh flowers, thoughtfully selected and beautifully arranged for every meaningful moment.
 				</p>
-				<a href={`#${roses.id}`} className='flora-image-link'>
+				<Link to='/products?collection=bouquets' className='flora-image-link' aria-label='Browse bouquets'>
 					<FlowerImage image={roses.image} alt={roses.alt} />
-				</a>
+				</Link>
 			</figure>
 
-			<div className='flora-hero__feature'>
+			<div id={lily.id} className='flora-hero__feature'>
 				<div className='flora-hero__lily'>
 					<FlowerImage image={lily.image} alt={lily.alt} />
 					<div className='flora-lily-notes' aria-hidden='true'>
@@ -90,13 +90,13 @@ export default function Hero() {
 						<h2>{lily.name}</h2>
 						<p>Natural elegance for your home.</p>
 					</div>
-					<a
+					<Link
 						className='flora-feature-card__link'
-						href={`#${lily.id}`}
-						aria-label='Explore the Peace Lily edit'
+						to='/products?collection=plants'
+						aria-label='Browse plants'
 					>
 						<Add />
-					</a>
+					</Link>
 				</div>
 				<div className='flora-hero__seal' aria-hidden='true'>
 					<img

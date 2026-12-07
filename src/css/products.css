@@ -229,7 +229,6 @@
 
 .flora-content .flora-catalog__toolbar h1 {
 	margin: 0;
-	font-size: clamp(2.6rem, 4.4vw, 4rem);
 }
 
 .flora-catalog__count {
@@ -365,7 +364,7 @@
 
 .flora-product--catalog .flora-product__summary p {
 	color: var(--flora-deep);
-	font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+	font-size: clamp(1.125rem, 1.65vw, 1.45rem);
 	font-weight: 800;
 	line-height: 1.2;
 }
@@ -496,7 +495,7 @@
 }
 
 .flora-product-page .flora-content {
-	max-width: 1440px;
+	max-width: 80rem;
 	padding-block-start: clamp(1rem, 2.5vw, 2.4rem);
 }
 
@@ -516,8 +515,8 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
 	align-items: start;
-	gap: clamp(1.4rem, 3.8vw, 3.8rem);
-	padding: clamp(1rem, 2.7vw, 2.75rem);
+	gap: clamp(1.25rem, 2.8vw, 2.75rem);
+	padding: clamp(1rem, 2vw, 2rem);
 	border: 1px solid var(--product-panel-line);
 	border-radius: clamp(1rem, 2.3vw, 1.75rem);
 	background: var(--flora-white);
@@ -618,8 +617,6 @@
 
 .flora-product-detail .flora-product-detail__info h1 {
 	margin: 0;
-	font-size: clamp(2.6rem, 4.6vw, 4.4rem);
-	line-height: 0.98;
 }
 
 .flora-product-detail__views {
@@ -638,7 +635,7 @@
 .flora-product-detail__price {
 	margin: clamp(0.75rem, 1.5vw, 1.4rem) 0;
 	color: var(--flora-deep);
-	font: 700 clamp(2rem, 3.1vw, 2.9rem)/1 var(--flora-serif);
+	font: 700 clamp(1.5rem, 2.1vw, 2rem)/1.1 var(--flora-serif);
 }
 
 .flora-product-detail__description {
@@ -759,6 +756,12 @@
 	margin-block-start: 0.2rem;
 	color: var(--flora-muted);
 	font-size: 0.73rem;
+}
+
+@media (min-width: 1024px) {
+	.flora-product-grid--new-flowers {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
 }
 
 @media (max-width: 1023px) {

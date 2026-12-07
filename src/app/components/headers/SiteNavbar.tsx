@@ -253,7 +253,7 @@ export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 					) : (
 						<p className='flora-panel__empty' role='status'>
 							{panel === 'favorites'
-								? 'Save a flower edit to find it here.'
+								? 'No saved flower edits.'
 								: 'No flower edits match your search.'}
 						</p>
 					)}

@@ -1,6 +1,6 @@
 import Add from '@mui/icons-material/Add'
 import type { SyntheticEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { formatPrice, mediaUrl } from '../../../lib/config'
 import type { Product } from '../../../lib/types/product'
 import type { CartItem } from '../../../lib/types/search'
@@ -24,18 +24,19 @@ export default function ProductCard({
 	product,
 	quickAdd = false,
 	favorite,
+	catalogSearch,
 }: {
 	product: Product
 	quickAdd?: boolean
 	favorite?: { active: boolean; onToggle: () => void }
+	catalogSearch?: string
 }) {
 	const { basket } = useGlobals()
-	const { search } = useLocation()
 	const quantity = basket.cartItems.find((item) => item._id === product._id)?.quantity ?? 0
 	const canAdd = product.productLeftCount > quantity
 	return (
 		<article className={`flora-product${quickAdd ? ' flora-product--catalog' : ''}`}>
-			<Link to={`/products/${encodeURIComponent(product._id)}`} state={quickAdd ? { catalogSearch: search } : undefined}>
+			<Link to={`/products/${encodeURIComponent(product._id)}`} state={catalogSearch === undefined ? undefined : { catalogSearch }}>
 				<img src={mediaUrl(product.productImages?.[0]) ?? flowerPlaceholder} alt='' loading='lazy' onError={showFlowerPlaceholder} />
 				<div className='flora-product__summary'>
 					<h3>{product.productName}</h3>

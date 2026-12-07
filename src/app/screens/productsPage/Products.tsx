@@ -1,6 +1,6 @@
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded'
 import { useCallback, useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { productCollections } from '../../../lib/data/productCollections'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useGlobals } from '../../hooks/useGlobals'
@@ -33,6 +33,7 @@ export default function Products() {
 	const products = useAppSelector(selectProducts)
 	const { authMember } = useGlobals()
 	const { favoriteIds, toggleFavorite } = useProductFavorites(authMember?._id)
+	const { search: catalogSearch } = useLocation()
 	const [params, setParams] = useSearchParams()
 	const collection = productCollections.find(({ slug }) => slug === params.get('collection'))
 	const productCollection = collection?.value
@@ -149,6 +150,7 @@ export default function Products() {
 									key={product._id}
 									product={product}
 									quickAdd
+									catalogSearch={catalogSearch}
 									favorite={{
 										active: favoriteIds.includes(product._id),
 										onToggle: () => toggleFavorite(product._id),
