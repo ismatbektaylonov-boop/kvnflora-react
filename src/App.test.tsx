@@ -47,6 +47,8 @@ test.each([
   renderApp(path);
 
   expect(await screen.findByRole('heading', { name: page })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Open navigation' })).toBeInTheDocument();
+  expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
 });
 
 test('opens navigation from the header and marks the current route in the drawer', async () => {
@@ -62,15 +64,16 @@ test('opens navigation from the header and marks the current route in the drawer
 });
 
 test.each([
-  ['Bouquets', 'bouquets', ProductCollection.DISH],
-  ['Plants', 'plants', ProductCollection.DESERT],
-])('opens the filtered catalog from the %s card', async (name, slug, productCollection) => {
+  ['Bouquets', ProductCollection.DISH],
+  ['Plants', ProductCollection.DESERT],
+])('opens the filtered catalog from the %s card', async (name, productCollection) => {
   const user = userEvent.setup();
   renderApp('/');
 
   const categories = screen.getByRole('region', { name: 'Categories' });
   await user.click(within(categories).getByRole('link', { name: `Shop ${name}` }));
-  expect(await screen.findByRole('combobox', { name: 'Collection' })).toHaveValue(slug);
+  const collections = within(await screen.findByRole('group', { name: 'Collection' }));
+  expect(collections.getByRole('button', { name, pressed: true })).toBeInTheDocument();
   await screen.findByText('No products are available in this collection right now.');
   expect(productService.getProducts).toHaveBeenLastCalledWith(
     expect.objectContaining({ page: 1, productCollection }),
@@ -78,25 +81,123 @@ test.each([
   );
 });
 
-test('searches flower edits and shows a saved edit in favorites', async () => {
+test('sorts and filters the catalog across API pages before paginating', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const product = {
+    productName: 'Garden Roses', productPrice: 40, productLeftCount: 2, productImages: [],
+    productStatus: ProductStatus.PROCESS, productCollection: ProductCollection.DISH,
+    createdAt: date, updatedAt: date,
+  };
+  vi.mocked(productService.getProducts).mockImplementation(async ({ page }) => page === 1
+    ? Array.from({ length: 100 }, (_, index) => ({ ...product, _id: `rose-${index}` }))
+    : [
+        { ...product, _id: 'lily', productName: 'Peace Lily', productPrice: 28.5 },
+        { ...product, _id: 'tulip', productName: 'Spring Tulips', productPrice: 20 },
+      ]);
+  const user = userEvent.setup();
+  renderApp('/products');
+
+  await screen.findByText('Showing 1–12 of 102 products');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+  expect(within(screen.getAllByRole('article')[0]).getByRole('heading', { name: 'Spring Tulips' })).toBeInTheDocument();
+
+  await user.type(screen.getByRole('spinbutton', { name: 'Minimum' }), '20');
+  await user.type(screen.getByRole('spinbutton', { name: 'Maximum' }), '28.50');
+  await user.click(screen.getByRole('button', { name: 'Apply price' }));
+  expect(screen.getByText('Showing 1–2 of 2 products')).toBeInTheDocument();
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  expect(productService.getProducts).toHaveBeenCalledTimes(2);
+
+  await user.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(screen.getByText('Showing 1–12 of 102 products')).toBeInTheDocument();
+  expect(screen.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue(null);
+  expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('newest');
+});
+
+test('searches flower edits and opens a saved edit from another page', async () => {
   const user = userEvent.setup();
   renderApp('/');
 
-  await user.click(screen.getByRole('button', { name: 'Search' }));
+  await user.click(screen.getByRole('button', { name: 'Search flower edits' }));
   await user.type(screen.getByRole('searchbox'), 'tulip');
   const search = within(screen.getByRole('dialog', { name: 'Search Flower Edits' }));
-  expect(search.getByRole('link', { name: 'Seasonal Blooms' })).toHaveAttribute('href', '#seasonal-blooms');
+  expect(search.getByRole('link', { name: 'Seasonal Blooms' })).toHaveAttribute('href', '/#seasonal-blooms');
   expect(search.queryByRole('link', { name: 'Peace Lily' })).not.toBeInTheDocument();
   await user.keyboard('{Escape}');
 
   const save = await screen.findByRole('button', { name: 'Save Peace Lily' });
   await user.click(save);
   expect(save).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByRole('link', { name: 'Shop All Plants' }));
+  expect(await screen.findByRole('heading', { name: 'Shop Flowers' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
   await user.click(drawer.getByRole('button', { name: 'Favorites' }));
   const favorites = within(await screen.findByRole('dialog', { name: 'Saved Flower Edits' }));
-  expect(favorites.getByRole('link', { name: 'Peace Lily' })).toHaveAttribute('href', '#peace-lily');
+  const savedEdits = favorites.getByRole('link', { name: 'Peace Lily' });
+  expect(savedEdits).toHaveAttribute('href', '/#peace-lily');
+  await user.click(savedEdits);
+  expect(await screen.findByRole('button', { name: 'Save Peace Lily' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('opens a homepage section from the shared drawer on Help', async () => {
+  const user = userEvent.setup();
+  renderApp('/help');
+
+  await user.click(screen.getByRole('button', { name: 'Open navigation' }));
+  const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
+  expect(drawer.getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page');
+  await user.click(drawer.getByRole('link', { name: 'Categories' }));
+  expect(await screen.findByRole('region', { name: 'Categories' })).toBeInTheDocument();
+});
+
+test('requires sign-in and restores product favorites for the matching account', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const productId = '507f1f77bcf86cd799439011';
+  const member = {
+    _id: '507f1f77bcf86cd799439033', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 0, createdAt: date, updatedAt: date,
+  };
+  const storageKey = `kvnflora.saved-products.${member._id}`;
+  vi.mocked(productService.getProducts).mockResolvedValue([{
+    _id: productId, productName: 'Garden Tulips', productPrice: 32,
+    productLeftCount: 2, productImages: [], productStatus: ProductStatus.PROCESS,
+    productCollection: ProductCollection.DISH, createdAt: date, updatedAt: date,
+  }]);
+  vi.spyOn(memberService, 'login').mockResolvedValue(member);
+  const details = vi.spyOn(productService, 'getProduct');
+  const user = userEvent.setup();
+  const catalog = renderApp('/products');
+
+  const heart = await screen.findByRole('button', { name: 'Favorite Garden Tulips' });
+  expect(heart).toHaveAttribute('aria-pressed', 'false');
+  await user.click(heart);
+  const login = within(await screen.findByRole('dialog', { name: 'Sign In' }));
+  expect(heart).toHaveAttribute('aria-pressed', 'false');
+  expect(localStorage.getItem(storageKey)).toBeNull();
+  await user.type(login.getByLabelText('Name'), member.memberNick);
+  await user.type(login.getByLabelText('Password'), 'fixture-password');
+  await user.click(login.getByRole('button', { name: 'Sign in' }));
+  await screen.findByRole('link', { name: 'Account' });
+  await user.click(heart);
+  expect(heart).toHaveAttribute('aria-pressed', 'true');
+  expect(details).not.toHaveBeenCalled();
+  expect(JSON.parse(localStorage.getItem(storageKey) ?? 'null')).toEqual([productId]);
+  catalog.unmount();
+
+  vi.mocked(memberService.getMember).mockResolvedValue({ ...member, _id: '507f1f77bcf86cd799439034' });
+  const otherAccount = renderApp('/products');
+  await screen.findByRole('link', { name: 'Account' });
+  expect(await screen.findByRole('button', { name: 'Favorite Garden Tulips' })).toHaveAttribute('aria-pressed', 'false');
+  otherAccount.unmount();
+
+  vi.mocked(memberService.getMember).mockResolvedValue(member);
+  renderApp('/products');
+  await screen.findByRole('link', { name: 'Account' });
+  const restored = await screen.findByRole('button', { name: 'Favorite Garden Tulips' });
+  expect(restored).toHaveAttribute('aria-pressed', 'true');
+  await user.click(restored);
+  expect(restored).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('adds a catalog flower to the bag and sends only its ID and quantity at checkout', async () => {
@@ -131,6 +232,36 @@ test('adds a catalog flower to the bag and sends only its ID and quantity at che
   expect(await screen.findByRole('heading', { name: 'Order 99439022' })).toBeInTheDocument();
   expect(checkout).toHaveBeenCalledWith([{ productId: product._id, itemQuantity: 2 }]);
   expect(JSON.parse(localStorage.getItem('kvnflora.basket') ?? 'null')).toEqual([]);
+});
+
+test('switches product photos and keeps favorites when returning to a filtered collection', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const product = {
+    _id: '507f1f77bcf86cd799439011', productName: 'Peace Lily', productPrice: 38,
+    productImages: ['uploads/products/lily.webp', 'uploads/products/lily-close.webp'],
+    productLeftCount: 5, productStatus: ProductStatus.PROCESS,
+    productCollection: ProductCollection.DESERT, createdAt: date, updatedAt: date,
+  };
+  vi.mocked(memberService.getMember).mockResolvedValue({
+    _id: '507f1f77bcf86cd799439033', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 0, createdAt: date, updatedAt: date,
+  });
+  vi.mocked(productService.getProducts).mockResolvedValue([product]);
+  vi.spyOn(productService, 'getProduct').mockResolvedValue(product);
+
+  const user = userEvent.setup();
+  renderApp('/products?collection=plants&maxPrice=40');
+  await user.click(await screen.findByRole('link', { name: /Peace Lily/ }));
+  const secondPhoto = await screen.findByRole('button', { name: 'Show image 2' });
+  await user.click(secondPhoto);
+  expect(secondPhoto).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('img', { name: 'Peace Lily' })).toHaveAttribute('src', '/api/uploads/products/lily-close.webp');
+  await user.click(screen.getByRole('button', { name: 'Favorite Peace Lily' }));
+
+  const back = screen.getByRole('link', { name: 'Back to collection' });
+  expect(back).toHaveAttribute('href', '/products?collection=plants&maxPrice=40');
+  await user.click(back);
+  expect(await screen.findByRole('button', { name: 'Favorite Peace Lily' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('restores a legacy bag and clears it from the same shared basket', async () => {

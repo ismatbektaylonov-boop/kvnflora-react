@@ -10,7 +10,7 @@ export default function HelpPage() {
 	const [section, setSection] = useState<(typeof helpSections)[number]>('FAQ')
 
 	return (
-		<main className='flora-main'>
+		<main className='flora-main' id='main-content' tabIndex={-1}>
 			<div className='flora-content flora-shell'>
 				<h1>Help</h1>
 				<div

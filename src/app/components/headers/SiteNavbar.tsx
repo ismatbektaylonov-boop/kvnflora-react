@@ -22,23 +22,23 @@ function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 			<NavLink to='/products' onClick={onSelect}>
 				Shop
 			</NavLink>
-			<a href='#categories' onClick={onSelect}>
+			<Link to='/#categories' onClick={onSelect}>
 				Categories
-			</a>
-			<a href='#collections' onClick={onSelect}>
+			</Link>
+			<Link to='/#collections' onClick={onSelect}>
 				Collections
-			</a>
-			<a href='#bouquets' onClick={onSelect}>
+			</Link>
+			<Link to='/#bouquets' onClick={onSelect}>
 				Bouquet Inspiration
-			</a>
-			<a href='#about-kvnflora' onClick={onSelect}>
+			</Link>
+			<Link to='/#about-kvnflora' onClick={onSelect}>
 				About Us
-			</a>
+			</Link>
 		</>
 	)
 }
 
-export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
+export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 	const { authMember, authLoading, setAuthDialog } = useGlobals()
 	const [drawerOpen, setDrawerOpen] = useState(false)
 	const [panel, setPanel] = useState<'search' | 'favorites' | null>(null)
@@ -113,7 +113,7 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 						<button
 							type='button'
 							className='flora-icon-button'
-							aria-label='Search'
+							aria-label='Search flower edits'
 							onClick={openSearch}
 						>
 							<Search />
@@ -169,16 +169,16 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 				</div>
 				<nav aria-label='Main navigation' className='flora-drawer__nav'>
 					<HomeLinks onSelect={closeDrawer} />
-					<Link to='/help' onClick={closeDrawer}>
+					<NavLink to='/help' onClick={closeDrawer}>
 						Help
-					</Link>
-					<Link to='/member-page' onClick={closeDrawer}>
+					</NavLink>
+					<NavLink to='/member-page' onClick={closeDrawer}>
 						Account
-					</Link>
+					</NavLink>
 					{authMember ? (
-						<Link to='/orders' onClick={closeDrawer}>
+						<NavLink to='/orders' onClick={closeDrawer}>
 							My Orders
-						</Link>
+						</NavLink>
 					) : (
 						<button
 							type='button'
@@ -243,10 +243,10 @@ export function HomeNavbar({ saved }: { saved: FlowerEditId[] }) {
 						>
 							{results.map(edit => (
 								<li key={edit.id}>
-									<a href={`#${edit.id}`} onClick={() => setPanel(null)}>
+								<Link to={`/#${edit.id}`} onClick={() => setPanel(null)}>
 										{edit.name}
 										<ArrowForward />
-									</a>
+								</Link>
 								</li>
 							))}
 						</ul>

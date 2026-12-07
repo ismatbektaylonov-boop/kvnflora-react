@@ -1,10 +1,11 @@
 import Add from '@mui/icons-material/Add'
 import type { SyntheticEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { formatPrice, mediaUrl } from '../../../lib/config'
 import type { Product } from '../../../lib/types/product'
 import type { CartItem } from '../../../lib/types/search'
 import { useGlobals } from '../../hooks/useGlobals'
+import ProductFavoriteButton from './ProductFavoriteButton'
 
 export const flowerPlaceholder = `${import.meta.env.BASE_URL}img/home/hero-colorful-tulips.webp`
 
@@ -19,19 +20,35 @@ export function toCartItem(product: Product): CartItem {
 	}
 }
 
-export default function ProductCard({ product, quickAdd = false }: { product: Product; quickAdd?: boolean }) {
+export default function ProductCard({
+	product,
+	quickAdd = false,
+	favorite,
+}: {
+	product: Product
+	quickAdd?: boolean
+	favorite?: { active: boolean; onToggle: () => void }
+}) {
 	const { basket } = useGlobals()
+	const { search } = useLocation()
 	const quantity = basket.cartItems.find((item) => item._id === product._id)?.quantity ?? 0
 	const canAdd = product.productLeftCount > quantity
 	return (
 		<article className={`flora-product${quickAdd ? ' flora-product--catalog' : ''}`}>
-			<Link to={`/products/${encodeURIComponent(product._id)}`}>
+			<Link to={`/products/${encodeURIComponent(product._id)}`} state={quickAdd ? { catalogSearch: search } : undefined}>
 				<img src={mediaUrl(product.productImages?.[0]) ?? flowerPlaceholder} alt='' loading='lazy' onError={showFlowerPlaceholder} />
 				<div className='flora-product__summary'>
 					<h3>{product.productName}</h3>
 					<p>{formatPrice(product.productPrice)}</p>
 				</div>
 			</Link>
+			{favorite && (
+				<ProductFavoriteButton
+					className='flora-product__favorite'
+					productName={product.productName}
+					{...favorite}
+				/>
+			)}
 			{quickAdd && (
 				<div className='flora-product__actions'>
 					<button

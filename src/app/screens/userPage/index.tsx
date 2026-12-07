@@ -27,7 +27,7 @@ export default function UserPage() {
 	}
 
 	return (
-		<main className='flora-main'>
+		<main className='flora-main' id='main-content' tabIndex={-1}>
 			<div className='flora-content flora-shell'>
 				<h1>My Account</h1>
 				{authLoading ? (

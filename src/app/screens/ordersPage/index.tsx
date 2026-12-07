@@ -20,7 +20,7 @@ export default function OrdersPage() {
 		orderViews.find(view => view.status === status)?.List ?? PausedOrders
 
 	return (
-		<main className='flora-main'>
+		<main className='flora-main' id='main-content' tabIndex={-1}>
 			<div className='flora-content flora-shell'>
 				<h1>My Orders</h1>
 				{authLoading ? (

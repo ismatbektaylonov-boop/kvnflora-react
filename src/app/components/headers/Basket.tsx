@@ -2,7 +2,7 @@ import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined'
 import Popover from '@mui/material/Popover'
 import { useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { formatPrice, mediaUrl } from '../../../lib/config'
+import { formatPrice, freeDeliveryMinimumCents, mediaUrl } from '../../../lib/config'
 import { useGlobals } from '../../hooks/useGlobals'
 import { apiMessage } from '../../services/api'
 
@@ -27,7 +27,7 @@ export default function Basket() {
 		(total, item) => total + Math.round(item.price * 100) * item.quantity,
 		0,
 	)
-	const deliveryCents = subtotalCents < 10000 ? 500 : 0
+	const deliveryCents = subtotalCents < freeDeliveryMinimumCents ? 500 : 0
 
 	function closeBag() {
 		setAnchor(null)

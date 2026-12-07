@@ -1,4 +1,5 @@
 export const serverApi = '/api'
+export const freeDeliveryMinimumCents = 10000
 
 const prices = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
