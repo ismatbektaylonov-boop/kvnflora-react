@@ -44,11 +44,11 @@ export default function HomePage() {
 			<Hero />
 			<Categories />
 			<PopularFlowers />
-			<Advertisement />
 			<SignatureCollection />
 			<NewFlowers />
 			<ActiveUsers />
 			<Events />
+			<Advertisement />
 		</main>
 	)
 }

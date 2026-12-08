@@ -679,15 +679,79 @@
 }
 
 .flora-bouquets {
-	margin-block-end: var(--home-section-space);
+	padding-block-end: var(--home-section-space);
+}
+.flora-bouquets__panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	overflow: hidden;
+	border-radius: clamp(1rem, 1.5vw, 1.375rem);
+	background: var(--flora-deep);
+	color: var(--flora-white);
+	box-shadow: 0 12px 32px rgb(23 45 37 / 12%);
+}
+.flora-bouquets__visual {
+	position: relative;
+	align-self: stretch;
+	overflow: hidden;
+	aspect-ratio: 960 / 536;
+	background: var(--flora-beige);
 }
 .flora-bouquets__media {
-	display: block;
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 0;
 	width: 100%;
-	/* Crop just inside the letterboxed 16:9 image to hide the edges. */
-	aspect-ratio: 960 / 536;
+	/* Clip the encoded letterbox bars from the 624px source to the 536px picture. */
+	height: calc(100% * 624 / 536);
 	object-fit: cover;
-	background: #e5e0d8;
+	transform: translateY(-50%);
+}
+.flora-bouquets__copy {
+	display: grid;
+	align-content: center;
+	justify-items: start;
+	padding: clamp(1.5rem, 3.5vw, 3.25rem);
+}
+.flora-bouquets__eyebrow {
+	margin: 0 0 0.75rem;
+	padding: 0.4rem 0.75rem;
+	border-radius: 999px;
+	background: rgb(220 232 213 / 15%);
+	font-size: 0.75rem;
+	font-weight: 750;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+.flora-bouquets__copy h2 {
+	margin: 0;
+	font: 600 var(--flora-section-title-size)/1.04 var(--flora-serif);
+	letter-spacing: -0.04em;
+}
+.flora-bouquets__description {
+	max-width: 35ch;
+	margin: 0.75rem 0 1.25rem;
+	color: var(--flora-sage);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+.flora-main .flora-bouquets__cta {
+	border-color: transparent;
+	border-radius: 0.5rem;
+	background: var(--flora-bg);
+	color: var(--flora-deep);
+}
+.flora-main .flora-bouquets__cta:hover {
+	background: var(--flora-sage);
+}
+.flora-bouquets__cta:focus-visible {
+	outline-color: var(--flora-white);
+}
+
+@media (max-width: 700px) {
+	.flora-bouquets__panel {
+		grid-template-columns: 1fr;
+	}
 }
 @keyframes flora-reveal {
 	from {
