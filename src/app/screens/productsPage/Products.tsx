@@ -10,7 +10,6 @@ import CatalogFilters from './CatalogFilters'
 import ProductCard from './ProductCard'
 import { selectProducts } from './selector'
 import { setProducts } from './slice'
-import { useProductFavorites } from './useProductFavorites'
 
 const pageSize = 12
 const sortOptions = [
@@ -20,7 +19,7 @@ const sortOptions = [
 	{ value: 'price-desc', label: 'Price, high to low' },
 ] as const
 
-type CatalogParam = 'collection' | 'search' | 'minPrice' | 'maxPrice' | 'sort' | 'page'
+type CatalogParam = 'collection' | 'search' | 'minPrice' | 'maxPrice' | 'sort' | 'page' | 'signature'
 
 function readPrice(value: string | null) {
 	if (!value?.trim()) return undefined
@@ -31,28 +30,38 @@ function readPrice(value: string | null) {
 export default function Products() {
 	const dispatch = useAppDispatch()
 	const products = useAppSelector(selectProducts)
-	const { authMember } = useGlobals()
-	const { favoriteIds, toggleFavorite } = useProductFavorites(authMember?._id)
+	const { favoriteIds, toggleFavorite } = useGlobals()
 	const { search: catalogSearch } = useLocation()
 	const [params, setParams] = useSearchParams()
+	const signatureOnly = params.get('signature') === 'true'
+	const availableSortOptions = signatureOnly
+		? [{ value: 'signature', label: 'Collection order' }, ...sortOptions.slice(1)]
+		: sortOptions
+	const defaultSort = signatureOnly ? 'signature' : 'newest'
 	const collection = productCollections.find(({ slug }) => slug === params.get('collection'))
 	const productCollection = collection?.value
 	const searchTerm = params.get('search')?.trim().slice(0, 100) ?? ''
 	const minPrice = readPrice(params.get('minPrice'))
 	const maxPrice = readPrice(params.get('maxPrice'))
-	const sort = sortOptions.find(({ value }) => value === params.get('sort'))?.value ?? 'newest'
+	const sort = availableSortOptions.find(({ value }) => value === params.get('sort'))?.value ?? defaultSort
 	const requestedPage = Number(params.get('page'))
 	const load = useCallback(
 		async (signal: AbortSignal) => {
-			const data = await productService.getCatalog({ search: searchTerm, productCollection }, signal)
+			const data = signatureOnly
+				? await productService.getSignatureProducts(signal)
+				: await productService.getCatalog({ search: searchTerm, productCollection }, signal)
 			if (signal.aborted) return
 			dispatch(setProducts(data))
 		},
-		[dispatch, productCollection, searchTerm],
+		[dispatch, productCollection, searchTerm, signatureOnly],
 	)
 	const { loading, error, retry } = useLoad(load, 'The flower catalog is unavailable right now.')
 	const matches = useMemo(() => {
 		const filtered = products.filter(product =>
+			(!signatureOnly || (
+				(!productCollection || product.productCollection === productCollection) &&
+				product.productName.toLowerCase().includes(searchTerm.toLowerCase())
+			)) &&
 			(minPrice === undefined || product.productPrice >= minPrice) &&
 			(maxPrice === undefined || product.productPrice <= maxPrice),
 		)
@@ -67,7 +76,7 @@ export default function Products() {
 			default:
 				return filtered
 		}
-	}, [products, minPrice, maxPrice, sort])
+	}, [products, minPrice, maxPrice, sort, signatureOnly, productCollection, searchTerm])
 	const pageCount = Math.max(1, Math.ceil(matches.length / pageSize))
 	const page = Number.isSafeInteger(requestedPage)
 		? Math.min(pageCount, Math.max(1, requestedPage))
@@ -93,11 +102,11 @@ export default function Products() {
 			<nav className='flora-catalog__breadcrumb' aria-label='Breadcrumb'>
 				<Link to='/'>Home</Link>
 				<ChevronRightRounded aria-hidden='true' />
-				{collection ? (
+				{signatureOnly || collection ? (
 					<>
 						<Link to='/products'>All products</Link>
 						<ChevronRightRounded aria-hidden='true' />
-						<span aria-current='page'>{collection.label}</span>
+						<span aria-current='page'>{signatureOnly ? 'Signature Collection' : collection?.label}</span>
 					</>
 				) : (
 					<span aria-current='page'>All products</span>
@@ -112,11 +121,11 @@ export default function Products() {
 					onCollectionChange={collection => updateCatalog({ collection })}
 					onSearch={search => updateCatalog({ search })}
 					onPriceChange={(minPrice, maxPrice) => updateCatalog({ minPrice, maxPrice })}
-					onReset={() => updateCatalog({ collection: '', search: '', minPrice: '', maxPrice: '', sort: '' })}
+					onReset={() => updateCatalog({ collection: '', search: '', minPrice: '', maxPrice: '', sort: '', signature: '' })}
 				/>
 				<section className='flora-catalog__results' aria-labelledby='catalog-heading'>
 					<header className='flora-catalog__toolbar'>
-						<h1 id='catalog-heading'>Shop Flowers</h1>
+						<h1 id='catalog-heading'>{signatureOnly ? 'Signature Collection' : 'Shop Flowers'}</h1>
 						<div className='flora-catalog__results-controls'>
 							{!loading && !error && (
 								<p className='flora-catalog__count' role='status'>
@@ -127,9 +136,9 @@ export default function Products() {
 								<span>Sort by</span>
 								<select
 									value={sort}
-									onChange={event => updateCatalog({ sort: event.target.value === 'newest' ? '' : event.target.value })}
+									onChange={event => updateCatalog({ sort: event.target.value === defaultSort ? '' : event.target.value })}
 								>
-									{sortOptions.map(({ value, label }) => (
+										{availableSortOptions.map(({ value, label }) => (
 										<option key={value} value={value}>{label}</option>
 									))}
 								</select>

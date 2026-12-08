@@ -12,6 +12,8 @@ interface GlobalInterface {
 	authDialog: AuthMode | null
 	setAuthDialog: (mode: AuthMode | null) => void
 	basket: ReturnType<typeof useBasket>
+	favoriteIds: string[]
+	toggleFavorite: (productId: string) => void
 	placingOrder: boolean
 	placeOrder: () => Promise<boolean>
 }

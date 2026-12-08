@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Member } from '../../lib/types/member'
 import useBasket from '../hooks/useBasket'
 import { GlobalContext, type AuthMode } from '../hooks/useGlobals'
+import { useProductFavorites } from '../hooks/useProductFavorites'
 import { memberService } from '../services/MemberService'
 import { orderService } from '../services/OrderService'
 
@@ -13,6 +14,7 @@ export default function ContextProvider({ children }: { children: ReactNode }) {
 	const [placingOrder, setPlacingOrder] = useState(false)
 	const orderInFlight = useRef(false)
 	const basket = useBasket()
+	const { favoriteIds, toggleFavorite } = useProductFavorites(authMember?._id)
 
 	useEffect(() => {
 		const request = new AbortController()
@@ -66,6 +68,8 @@ export default function ContextProvider({ children }: { children: ReactNode }) {
 				authDialog,
 				setAuthDialog,
 				basket,
+				favoriteIds,
+				toggleFavorite,
 				placingOrder,
 				placeOrder,
 			}}

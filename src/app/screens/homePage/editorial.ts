@@ -1,5 +1,4 @@
 export const heroImages = {
-	monstera: { file: 'hero-decorative-monstera', width: 1024, height: 1536 },
 	palm: { file: 'hero-decorative-palm', width: 1448, height: 1086 },
 	pothos: { file: 'hero-hanging-pothos', width: 950, height: 1656 },
 	tulips: { file: 'hero-colorful-tulips', width: 938, height: 1677 },

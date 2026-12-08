@@ -1,4 +1,4 @@
-import type { PublicMember, StudioProfile } from '../../app/services/MemberService'
+import type { PublicMember } from '../../app/services/MemberService'
 import type { Order } from './order'
 import type { Product } from './product'
 
@@ -9,7 +9,6 @@ export interface HomePageState {
 }
 
 export interface ProductsPageState {
-	restaurant: StudioProfile | null
 	chosenProduct: Product | null
 	products: Product[]
 }

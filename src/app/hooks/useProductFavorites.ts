@@ -41,7 +41,7 @@ export function useProductFavorites(memberId?: string) {
 		try {
 			window.localStorage.setItem(storageKey, JSON.stringify(next))
 		} catch {
-			// Favorites remain usable while the catalog is open.
+			// Favorites remain usable for the current visit.
 		}
 	}
 

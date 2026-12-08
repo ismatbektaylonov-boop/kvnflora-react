@@ -4,7 +4,7 @@ import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined'
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded'
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined'
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { formatPrice, freeDeliveryMinimumCents, mediaUrl } from '../../../lib/config'
 import { productCollections } from '../../../lib/data/productCollections'
@@ -12,7 +12,6 @@ import type { Product } from '../../../lib/types/product'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useGlobals } from '../../hooks/useGlobals'
 import { useLoad } from '../../hooks/useLoad'
-import { memberService } from '../../services/MemberService'
 import { productService } from '../../services/ProductService'
 import {
 	flowerPlaceholder,
@@ -20,14 +19,11 @@ import {
 	toCartItem,
 } from './ProductCard'
 import ProductFavoriteButton from './ProductFavoriteButton'
-import { selectChosenProduct, selectRestaurant } from './selector'
-import { setChosenProduct, setRestaurant } from './slice'
-import { useProductFavorites } from './useProductFavorites'
+import { selectChosenProduct } from './selector'
+import { setChosenProduct } from './slice'
 
 function ProductDetails({ product }: { product: Product }) {
-	const studio = useAppSelector(selectRestaurant)
-	const { authMember, basket } = useGlobals()
-	const { favoriteIds, toggleFavorite } = useProductFavorites(authMember?._id)
+	const { basket, favoriteIds, toggleFavorite } = useGlobals()
 	const collection = productCollections.find(({ value }) => value === product.productCollection)
 	const images = (product.productImages ?? []).flatMap(path => {
 		const image = mediaUrl(path)
@@ -39,6 +35,11 @@ function ProductDetails({ product }: { product: Product }) {
 		basket.cartItems.find(item => item._id === product._id)?.quantity ?? 0
 	const inStock = product.productLeftCount > 0
 	const canAdd = product.productLeftCount > quantity
+	const measurements = [
+		{ label: 'Weight', value: product.productWeight, unit: 'kg' },
+		{ label: 'Height', value: product.productHeight, unit: 'cm' },
+		{ label: 'Diameter', value: product.productDiameter, unit: 'cm' },
+	].filter(({ value }) => typeof value === 'number' && Number.isFinite(value) && value > 0)
 
 	return (
 		<article className='flora-product-detail' aria-labelledby='product-title'>
@@ -83,17 +84,20 @@ function ProductDetails({ product }: { product: Product }) {
 					</p>
 				)}
 				<p className='flora-product-detail__price'>{formatPrice(product.productPrice)}</p>
-				{(product.productDesc || studio) && (
-					<div className='flora-product-detail__description'>
-						{product.productDesc && <p>{product.productDesc}</p>}
-						{studio && <p className='flora-product-detail__studio'>From {studio.memberNick}</p>}
-					</div>
+				{product.productDesc && (
+					<p className='flora-product-detail__description'>{product.productDesc}</p>
 				)}
-				{product.productSize && (
-					<div className='flora-product-detail__size'>
-						<p>Size</p>
-						<span>{product.productSize.toLowerCase()}</span>
-					</div>
+				{measurements.length > 0 && (
+					<section className='flora-product-detail__measurements' aria-label='Measurements'>
+						<dl>
+							{measurements.map(({ label, value, unit }) => (
+									<div key={label}>
+										<dt>{label}</dt>
+										<dd>{value} {unit}</dd>
+									</div>
+							))}
+						</dl>
+					</section>
 				)}
 				<div className='flora-product-detail__actions'>
 					<button
@@ -157,19 +161,6 @@ export default function ChosenProduct() {
 		[dispatch, productId],
 	)
 	const { loading, error, retry } = useLoad(load, 'Could not load this flower.')
-
-	useEffect(() => {
-		const controller = new AbortController()
-		void memberService.getRestaurant(controller.signal).then(
-			studio => {
-				if (!controller.signal.aborted) dispatch(setRestaurant(studio))
-			},
-			() => {
-				if (!controller.signal.aborted) dispatch(setRestaurant(null))
-			},
-		)
-		return () => controller.abort()
-	}, [dispatch])
 
 	return (
 		<>

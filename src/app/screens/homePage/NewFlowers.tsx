@@ -1,15 +1,13 @@
 import { useAppSelector } from '../../hooks'
 import { useGlobals } from '../../hooks/useGlobals'
 import ProductCard from '../productsPage/ProductCard'
-import { useProductFavorites } from '../productsPage/useProductFavorites'
 import { selectNewFlowers, selectPopularFlowers } from './selector'
 import Statistics from './Statistics'
 
 export default function NewFlowers() {
 	const newFlowers = useAppSelector(selectNewFlowers)
 	const popularFlowers = useAppSelector(selectPopularFlowers)
-	const { authMember } = useGlobals()
-	const { favoriteIds, toggleFavorite } = useProductFavorites(authMember?._id)
+	const { favoriteIds, toggleFavorite } = useGlobals()
 	if (!newFlowers.length) return null
 
 	return (

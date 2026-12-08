@@ -11,15 +11,15 @@ import { productService } from './app/services/ProductService';
 import { store } from './app/store';
 import { MemberType } from './lib/enums/member.enum';
 import { OrderStatus } from './lib/enums/order.enum';
-import { ProductCollection, ProductStatus } from './lib/enums/product.enum';
+import { ProductCollection, ProductSize, ProductStatus } from './lib/enums/product.enum';
 import App from './App';
 
 beforeEach(() => {
   localStorage.clear();
   vi.spyOn(memberService, 'getMember').mockResolvedValue(null);
   vi.spyOn(memberService, 'getTopUsers').mockResolvedValue([]);
-  vi.spyOn(memberService, 'getRestaurant').mockResolvedValue(null);
   vi.spyOn(productService, 'getProducts').mockResolvedValue([]);
+  vi.spyOn(productService, 'getSignatureProducts').mockResolvedValue([]);
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -272,6 +272,41 @@ test('uses shared favorites and bag controls on New Flowers cards', async () => 
   expect(catalog.getByRole('button', { name: 'Add Peace Lily to bag' })).toBeDisabled();
 });
 
+test('shares Signature Collection favorites and bag state and opens the filtered catalog', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const product = {
+    _id: '507f1f77bcf86cd799439011', productName: 'Sample Rose Box', productPrice: 70,
+    productLeftCount: 1, productImages: [], productStatus: ProductStatus.PROCESS,
+    productCollection: ProductCollection.SALAD, createdAt: date, updatedAt: date,
+  };
+  vi.mocked(memberService.getMember).mockResolvedValue({
+    _id: '507f1f77bcf86cd799439033', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 0, createdAt: date, updatedAt: date,
+  });
+  vi.mocked(productService.getProducts).mockResolvedValue([product]);
+  vi.mocked(productService.getSignatureProducts).mockResolvedValue([product]);
+  const user = userEvent.setup();
+  renderApp('/');
+
+  const signature = within(await screen.findByRole('region', { name: 'Signature Collection' }));
+  expect(screen.queryByRole('heading', { name: 'More Than Flowers' })).not.toBeInTheDocument();
+  const favorite = await signature.findByRole('button', { name: 'Favorite Sample Rose Box' });
+  await user.click(favorite);
+  const newFlowers = within(await screen.findByRole('region', { name: 'New Flowers' }));
+  expect(newFlowers.getByRole('button', { name: 'Favorite Sample Rose Box' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(signature.getByRole('button', { name: 'Add Sample Rose Box to cart' }));
+  expect(newFlowers.getByRole('button', { name: 'Add Sample Rose Box to bag' })).toBeDisabled();
+
+  await user.click(signature.getByRole('link', { name: 'Explore Collection' }));
+  await screen.findByRole('heading', { name: 'Signature Collection', level: 1 });
+  expect(await screen.findByRole('button', { name: 'Favorite Sample Rose Box' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByRole('link', { name: 'Account' }));
+  await user.click(await screen.findByRole('link', { name: 'Favorites' }));
+  expect(await screen.findByRole('heading', { name: 'Favorites', level: 1 })).toBeInTheDocument();
+  await user.click(await screen.findByRole('button', { name: 'Favorite Sample Rose Box' }));
+  expect(screen.getByText('Save a product to see it here.')).toBeInTheDocument();
+});
+
 test('switches product photos and keeps favorites when returning to a filtered collection', async () => {
   const date = '2026-01-01T00:00:00.000Z';
   const product = {
@@ -300,6 +335,36 @@ test('switches product photos and keeps favorites when returning to a filtered c
   expect(back).toHaveAttribute('href', '/products?collection=plants&maxPrice=40');
   await user.click(back);
   expect(await screen.findByRole('button', { name: 'Favorite Peace Lily' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test.each([
+  { name: 'all measurements', values: { productWeight: 1.25, productHeight: 42.5, productDiameter: 18 }, expected: ['1.25 kg', '42.5 cm', '18 cm'] },
+  { name: 'a single measurement', values: { productWeight: null, productHeight: 42.5 }, expected: ['42.5 cm'] },
+  { name: 'a legacy size only', values: {}, expected: [] },
+])('shows the description and available measurements for products with $name', async ({ values, expected }) => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const product = {
+    _id: '507f1f77bcf86cd799439011', productName: 'Peace Lily', productPrice: 30,
+    productLeftCount: 12, productImages: [], productStatus: ProductStatus.PROCESS,
+    productCollection: ProductCollection.DESERT, productSize: ProductSize.NORMAL,
+    productDesc: 'Natural elegance for your home', createdAt: date, updatedAt: date,
+    ...values,
+  };
+  vi.spyOn(productService, 'getProduct').mockResolvedValue(product);
+  renderApp(`/products/${product._id}`);
+
+  const detail = within(await screen.findByRole('article', { name: 'Peace Lily' }));
+  expect(detail.getByText(product.productDesc)).toBeInTheDocument();
+  expect(detail.queryByText(/^from /i)).not.toBeInTheDocument();
+  expect(detail.queryByText(/^normal$/i)).not.toBeInTheDocument();
+
+  const measurements = detail.queryByRole('region', { name: 'Measurements' });
+  if (expected.length) {
+    expect(measurements).toBeInTheDocument();
+    expect(Array.from(measurements!.querySelectorAll('dd'), item => item.textContent)).toEqual(expected);
+  } else {
+    expect(measurements).not.toBeInTheDocument();
+  }
 });
 
 test('restores a legacy bag and clears it from the same shared basket', async () => {

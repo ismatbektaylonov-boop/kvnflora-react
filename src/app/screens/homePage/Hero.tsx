@@ -36,11 +36,11 @@ export default function Hero() {
 	const [tulips, roses, lily] = flowerEdits
 
 	return (
-		<section className='flora-hero flora-shell' aria-labelledby='flora-title'>
-			<div className='flora-hero__decoration flora-hero__decoration--monstera' aria-hidden='true'>
-				<FlowerImage image={heroImages.monstera} alt='' lazy />
+		<section className='flora-hero' aria-labelledby='flora-title'>
+			<div className='flora-hero__decoration flora-hero__decoration--lower-left' aria-hidden='true'>
+				<FlowerImage image={heroImages.palm} alt='' lazy />
 			</div>
-			<div className='flora-hero__decoration flora-hero__decoration--palm' aria-hidden='true'>
+			<div className='flora-hero__decoration flora-hero__decoration--upper-right' aria-hidden='true'>
 				<FlowerImage image={heroImages.palm} alt='' lazy />
 			</div>
 			<div className='flora-hero__pothos' aria-hidden='true'>

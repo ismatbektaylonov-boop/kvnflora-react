@@ -6,6 +6,7 @@ import AuthenticationModal from './app/components/auth'
 import Footer from './app/components/footer'
 import { SiteNavbar } from './app/components/headers/SiteNavbar'
 import ContextProvider from './app/context/ContextProvider'
+import FavoritesPage from './app/screens/favoritesPage'
 import HelpPage from './app/screens/helpPage'
 import HomePage from './app/screens/homePage'
 import { flowerEdits, type FlowerEditId } from './app/screens/homePage/editorial'
@@ -50,6 +51,7 @@ export default function App() {
 			<SiteNavbar saved={saved} />
 			<Switch>
 				<Route path='/products/*' element={<ProductsPage />} />
+				<Route path='/favorites' element={<FavoritesPage />} />
 				<Route path='/orders/*' element={<OrdersPage />} />
 				<Route path='/member-page/*' element={<UserPage />} />
 				<Route path='/help' element={<HelpPage />} />

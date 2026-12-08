@@ -3,10 +3,6 @@ import { ApiError, request } from './api'
 
 type MemberResponse = { member: Member }
 export type PublicMember = Pick<Member, '_id' | 'memberNick' | 'memberImage'>
-export type StudioProfile = Pick<
-	Member,
-	'memberNick' | 'memberImage' | 'memberAddress' | 'memberDesc'
->
 
 export default class MemberService {
 	async getMember(signal?: AbortSignal) {
@@ -23,15 +19,6 @@ export default class MemberService {
 
 	getTopUsers(signal?: AbortSignal) {
 		return request<PublicMember[]>('/member/top-users', { signal })
-	}
-
-	async getRestaurant(signal?: AbortSignal) {
-		try {
-			return await request<StudioProfile>('/member/restaurant', { signal })
-		} catch (error) {
-			if (error instanceof ApiError && error.status === 404) return null
-			throw error
-		}
 	}
 
 	async login(body: LoginInput) {

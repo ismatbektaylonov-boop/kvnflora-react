@@ -1,0 +1,268 @@
+.flora-signature {
+	--signature-blush: #fbf3f1;
+	--signature-rose: #d7b5be;
+	--signature-forest: #123a30;
+	--signature-accent: #7bab36;
+	--signature-accent-text: color-mix(in srgb, var(--signature-accent) 66%, #0d2119);
+	--signature-gap: clamp(1.1rem, 2.4vw, 2.15rem);
+	padding-block-end: var(--home-section-space);
+	color: var(--signature-forest);
+}
+
+.flora-signature__header {
+	margin-block-end: clamp(0.65rem, 1.15vw, 1.1rem);
+	text-align: center;
+}
+
+.flora-signature__eyebrow {
+	margin: 0 0 0.45rem;
+	color: var(--signature-accent-text);
+	font-size: 0.75rem;
+	font-weight: 750;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.flora-signature__header h2 {
+	margin: 0;
+	font: 600 var(--flora-section-title-size)/1.04 var(--flora-serif);
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+.flora-signature__subtitle {
+	margin: 0.5rem 0 0;
+	color: var(--flora-muted);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	text-wrap: balance;
+}
+
+.flora-signature__status {
+	margin-block: 2rem;
+	color: var(--flora-muted);
+	text-align: center;
+}
+
+.flora-signature__grid {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: calc((100% - 2 * var(--signature-gap)) / 3);
+	justify-content: center;
+	gap: var(--signature-gap);
+	max-inline-size: 64rem;
+	margin-inline: auto;
+}
+
+.flora-signature-card {
+	--scallop-height: 1.3rem;
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-rows: auto 1fr;
+	min-width: 0;
+	padding-block-end: var(--scallop-height);
+}
+
+.flora-signature-card__frame {
+	position: absolute;
+	z-index: -1;
+	inset: 37% 0 var(--scallop-height);
+	border: 1px solid var(--signature-rose);
+	border-bottom: 0;
+	border-radius: 1.65rem 1.65rem 0 0;
+	background: var(--signature-blush);
+	pointer-events: none;
+}
+
+.flora-signature-card__frame svg {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline-start: -1px;
+	display: block;
+	width: calc(100% + 2px);
+	height: var(--scallop-height);
+	overflow: visible;
+	fill: var(--signature-blush);
+	stroke: var(--signature-rose);
+	stroke-width: 1px;
+}
+
+.flora-signature-card__image {
+	display: block;
+	width: calc(100% + 0.6rem);
+	height: clamp(11.5rem, 24vw, 21.5rem);
+	margin-inline: -0.3rem;
+}
+
+.flora-signature-card__image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: center bottom;
+}
+
+.flora-signature-card__content {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	gap: 0.25rem;
+	padding: 0.25rem clamp(0.75rem, 1.5vw, 1.25rem) 0.5rem;
+}
+
+.flora-signature-card__title,
+.flora-signature-card__actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.35rem;
+}
+
+.flora-signature-card__title h3 {
+	margin: 0;
+	font: 700 var(--flora-panel-title-size)/1.08 var(--flora-serif);
+	letter-spacing: -0.025em;
+	overflow-wrap: anywhere;
+}
+
+.flora-signature-card__title a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.17em;
+}
+
+.flora-signature-card__favorite.flora-product-favorite {
+	flex: 0 0 auto;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--signature-forest);
+	cursor: pointer;
+}
+
+.flora-signature-card__favorite.flora-product-favorite:hover:enabled {
+	background: rgb(18 58 48 / 7%);
+	box-shadow: none;
+}
+
+.flora-signature-card__favorite.flora-product-favorite svg {
+	font-size: clamp(1.25rem, 1.75vw, 1.5rem);
+}
+
+.flora-signature-card__actions {
+	flex-wrap: wrap;
+	row-gap: 0;
+}
+
+.flora-signature-card__add {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--signature-forest);
+	font: 750 clamp(0.68rem, 0.95vw, 0.92rem)/1.2 var(--flora-sans);
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.flora-signature-card__add svg {
+	flex: none;
+	font-size: 1.2em;
+}
+
+.flora-signature-card__add:hover:enabled {
+	color: var(--signature-accent-text);
+}
+
+.flora-signature-card__add:active:enabled svg {
+	transform: translateY(1px);
+}
+
+.flora-signature-card button:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.flora-signature-card__actions p {
+	margin: 0 0 0 auto;
+	font: 700 clamp(1.25rem, 1.9vw, 1.625rem)/1 var(--flora-serif);
+	white-space: nowrap;
+}
+
+.flora-signature .flora-signature__explore {
+	display: flex;
+	width: fit-content;
+	min-height: 44px;
+	align-items: center;
+	gap: 0.6rem;
+	margin: clamp(0.75rem, 1.55vw, 1.25rem) auto 0;
+	color: var(--signature-accent-text);
+	font-size: 0.9375rem;
+	font-weight: 650;
+}
+
+.flora-signature__explore svg {
+	color: var(--signature-accent-text);
+	font-size: 1em;
+}
+
+@media (max-width: 760px) {
+	.flora-signature__grid {
+		grid-auto-columns: min(80vw, 21rem);
+		justify-content: start;
+		margin-inline: calc(-1 * var(--flora-gutter));
+		padding: 6px var(--flora-gutter) 12px;
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		scroll-padding-inline: var(--flora-gutter);
+		scroll-snap-type: x mandatory;
+		scrollbar-width: thin;
+	}
+
+	.flora-signature-card {
+		scroll-snap-align: start;
+	}
+
+	.flora-signature-card__image {
+		height: clamp(11.5rem, 57vw, 17rem);
+	}
+
+	.flora-signature-card__add {
+		font-size: 0.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.flora-signature[data-revealed='true'] .flora-signature__header,
+	.flora-signature[data-revealed='true'] .flora-signature-card {
+		animation: flora-reveal 360ms var(--signature-delay, 0ms) both ease-out;
+	}
+
+	.flora-signature-card:nth-child(2) { --signature-delay: 60ms; }
+	.flora-signature-card:nth-child(3) { --signature-delay: 120ms; }
+
+	.flora-signature-card__image img,
+	.flora-signature-card__add svg,
+	.flora-signature__explore svg {
+		transition: transform 280ms ease;
+	}
+
+	.flora-signature__explore:hover svg {
+		transform: translateX(4px);
+	}
+
+	.flora-signature__grid {
+		scroll-behavior: smooth;
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.flora-signature-card:hover .flora-signature-card__image img {
+		transform: translateY(-7px);
+	}
+}

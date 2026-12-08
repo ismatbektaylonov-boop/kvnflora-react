@@ -43,6 +43,9 @@ export default function UserPage() {
 							<Link className='flora-text-link' to='/orders'>
 								My Orders
 							</Link>
+							<Link className='flora-text-link' to='/favorites'>
+								Favorites
+							</Link>
 							<button
 								className='flora-button'
 								type='button'

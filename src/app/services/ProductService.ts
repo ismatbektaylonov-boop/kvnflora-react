@@ -6,6 +6,10 @@ export default class ProductService {
 		return request<Product[]>('/product/all', { params, signal })
 	}
 
+	getSignatureProducts(signal?: AbortSignal) {
+		return request<Product[]>('/product/signature', { signal })
+	}
+
 	async getCatalog(filters: Pick<ProductInquiry, 'search' | 'productCollection'>, signal: AbortSignal) {
 		const limit = 100
 		const products = new Map<string, Product>()

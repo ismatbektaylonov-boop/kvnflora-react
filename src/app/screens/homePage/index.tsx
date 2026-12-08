@@ -8,6 +8,7 @@ import Events from './Events'
 import Hero from './Hero'
 import NewFlowers from './NewFlowers'
 import PopularFlowers from './PopularFlowers'
+import SignatureCollection from './SignatureCollection'
 import { setNewFlowers, setPopularFlowers } from './slice'
 
 export default function HomePage() {
@@ -44,28 +45,7 @@ export default function HomePage() {
 			<Categories />
 			<PopularFlowers />
 			<Advertisement />
-			<section
-				className='flora-story flora-shell'
-				id='about-kvnflora'
-				aria-labelledby='flora-story-title'
-			>
-				<div className='flora-story__copy'>
-					<h2 id='flora-story-title'>More Than Flowers</h2>
-					<p>
-						At KvnFlora, we believe flowers express the things words sometimes
-						cannot. Every arrangement is an opportunity to share beauty,
-						warmth, and meaningful moments.
-					</p>
-				</div>
-				<img
-					src={`${import.meta.env.BASE_URL}img/home/kvnflora-story.webp`}
-					alt='A row of colorful seasonal flower arrangements'
-					width={2172}
-					height={724}
-					loading='lazy'
-					decoding='async'
-				/>
-			</section>
+			<SignatureCollection />
 			<NewFlowers />
 			<ActiveUsers />
 			<Events />

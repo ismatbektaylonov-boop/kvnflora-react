@@ -11,6 +11,7 @@
 	height: clamp(155px, 29vw, 460px);
 	object-fit: cover;
 	object-position: center 58%;
+	filter: brightness(0.82);
 }
 
 .flora-catalog-surface {
@@ -313,6 +314,10 @@
 	margin-block: clamp(1.75rem, 3vw, 2.75rem) 2rem;
 }
 
+.flora-product-grid--new-flowers {
+	margin-block: 0 1.65rem;
+}
+
 .flora-product--catalog {
 	position: relative;
 	isolation: isolate;
@@ -330,6 +335,14 @@
 	border-radius: 50% 50% 16px 16px / 44% 44% 16px 16px;
 	background: var(--flora-white);
 	content: '';
+}
+
+.flora-product--catalog.flora-product--rose-outline::before {
+	border-color: #d7b5be;
+}
+
+.flora-product--catalog.flora-product--sand-outline::before {
+	border-color: #cdbfa9;
 }
 
 .flora-product--catalog a {
@@ -639,44 +652,42 @@
 }
 
 .flora-product-detail__description {
+	margin: 0;
 	padding-block: clamp(0.85rem, 1.45vw, 1.3rem);
 	border-block: 1px solid var(--product-panel-line);
 	color: var(--flora-muted);
 	font-size: 0.95rem;
 	line-height: 1.65;
-}
-
-.flora-product-detail__description p {
-	margin: 0;
 	white-space: pre-wrap;
 }
 
-.flora-product-detail__description p + p {
-	margin-block-start: 0.45rem;
-}
-
-.flora-product-detail__studio {
-	font-size: 0.82rem;
-}
-
-.flora-product-detail__size {
+.flora-product-detail__measurements {
 	margin-block-start: clamp(0.85rem, 1.45vw, 1.3rem);
-	font-size: 0.78rem;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
 }
 
-.flora-product-detail__size p {
-	margin: 0 0 0.65rem;
-	font-weight: 800;
+.flora-product-detail__measurements dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin: 0;
 }
 
-.flora-product-detail__size span {
-	display: inline-block;
+.flora-product-detail__measurements dl > div {
+	min-width: 5.5rem;
 	padding: 0.6rem 0.9rem;
 	border-radius: 0.55rem;
 	background: var(--flora-mist);
+}
+
+.flora-product-detail__measurements dt {
+	color: var(--flora-muted);
+	font-size: 0.75rem;
+}
+
+.flora-product-detail__measurements dd {
+	margin: 0.2rem 0 0;
 	color: var(--flora-deep);
+	font-size: 0.9rem;
 	font-weight: 750;
 }
 

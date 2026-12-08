@@ -13,6 +13,9 @@ export interface Product {
 	productLeftCount: number
 	productSize?: ProductSize
 	productVolume?: number
+	productWeight?: number | null // Kilograms
+	productHeight?: number | null // Centimeters
+	productDiameter?: number | null // Centimeters
 	productDesc?: string
 	productImages: string[]
 	productViews?: number

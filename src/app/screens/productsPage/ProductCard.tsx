@@ -2,10 +2,17 @@ import Add from '@mui/icons-material/Add'
 import type { SyntheticEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice, mediaUrl } from '../../../lib/config'
+import { ProductCollection } from '../../../lib/enums/product.enum'
 import type { Product } from '../../../lib/types/product'
 import type { CartItem } from '../../../lib/types/search'
 import { useGlobals } from '../../hooks/useGlobals'
 import ProductFavoriteButton from './ProductFavoriteButton'
+
+const categoryOutlineClasses: Partial<Record<ProductCollection, string>> = {
+	[ProductCollection.DISH]: 'flora-product--rose-outline',
+	[ProductCollection.SALAD]: 'flora-product--rose-outline',
+	[ProductCollection.OTHER]: 'flora-product--sand-outline',
+}
 
 export const flowerPlaceholder = `${import.meta.env.BASE_URL}img/home/hero-colorful-tulips.webp`
 
@@ -34,8 +41,13 @@ export default function ProductCard({
 	const { basket } = useGlobals()
 	const quantity = basket.cartItems.find((item) => item._id === product._id)?.quantity ?? 0
 	const canAdd = product.productLeftCount > quantity
+	const cardClasses = [
+		'flora-product',
+		quickAdd && 'flora-product--catalog',
+		quickAdd && categoryOutlineClasses[product.productCollection],
+	].filter(Boolean).join(' ')
 	return (
-		<article className={`flora-product${quickAdd ? ' flora-product--catalog' : ''}`}>
+		<article className={cardClasses}>
 			<Link to={`/products/${encodeURIComponent(product._id)}`} state={catalogSearch === undefined ? undefined : { catalogSearch }}>
 				<img src={mediaUrl(product.productImages?.[0]) ?? flowerPlaceholder} alt='' loading='lazy' onError={showFlowerPlaceholder} />
 				<div className='flora-product__summary'>
