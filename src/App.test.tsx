@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@mui/material/styles';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -272,6 +272,36 @@ test('places the bouquet video between new flowers and the community', async () 
   expect(newFlowers.nextElementSibling).toBe(video);
   expect(video.nextElementSibling).toBe(community);
   expect(screen.queryByRole('heading', { name: 'Most Viewed New Arrivals' })).not.toBeInTheDocument();
+});
+
+test('shows the top four community members in backend order with avatar fallbacks', async () => {
+  vi.mocked(memberService.getTopUsers).mockResolvedValue([
+    { _id: 'fern', memberNick: 'Zoe Fern', memberImage: 'uploads/members/fern.png' },
+    { _id: 'sage', memberNick: 'Ivy Sage' },
+    { _id: 'rose', memberNick: 'Rose' },
+    { _id: 'lily', memberNick: 'Lily' },
+    { _id: 'blossom', memberNick: 'Ava Blossom' },
+  ]);
+  renderApp('/');
+
+  const community = within(await screen.findByRole('region', { name: 'KvnFlora Community' }));
+  expect(community.getByText('Celebrating those who share our love for nature.')).toBeInTheDocument();
+  const members = community.getAllByRole('listitem');
+  expect(members.map(member => within(member).getByRole('heading').textContent)).toEqual([
+    'Zoe Fern', 'Ivy Sage', 'Rose', 'Lily',
+  ]);
+  expect(members.map(member => within(member).getByText(/^#0[1-4]$/).textContent)).toEqual([
+    '#01', '#02', '#03', '#04',
+  ]);
+  expect(community.getAllByText('Top Member')).toHaveLength(4);
+
+  const first = within(members[0]);
+  const photo = first.getByAltText('');
+  expect(photo).toHaveAttribute('src', '/api/uploads/members/fern.png');
+  expect(within(members[1]).getByText('IS')).toBeInTheDocument();
+  fireEvent.error(photo);
+  expect(first.queryByAltText('')).not.toBeInTheDocument();
+  expect(first.getByText('ZF')).toBeInTheDocument();
 });
 
 test('uses shared favorites and bag controls on New Flowers cards', async () => {
