@@ -76,16 +76,19 @@ test('shows the four homepage occasions in order without shopping actions', asyn
 });
 
 test.each([
-  ['Bouquets', ProductCollection.DISH],
-  ['Plants', ProductCollection.DESERT],
-])('opens the filtered catalog from the %s card', async (name, productCollection) => {
+  ['Bouquet', 'Bouquets', ProductCollection.DISH],
+  ['Flower Box', 'Flower Boxes', ProductCollection.SALAD],
+  ['Potted Plant', 'Plants', ProductCollection.DESERT],
+  ['Vase', 'Vases', ProductCollection.DRINK],
+  ['Other', 'Other', ProductCollection.OTHER],
+])('opens the filtered catalog from the %s category', async (name, filterLabel, productCollection) => {
   const user = userEvent.setup();
   renderApp('/');
 
   const categories = screen.getByRole('region', { name: 'Categories' });
-  await user.click(within(categories).getByRole('link', { name: `Shop ${name}` }));
+  await user.click(within(categories).getByRole('link', { name }));
   const collections = within(await screen.findByRole('group', { name: 'Collection' }));
-  expect(collections.getByRole('button', { name, pressed: true })).toBeInTheDocument();
+  expect(collections.getByRole('button', { name: filterLabel, pressed: true })).toBeInTheDocument();
   await screen.findByText('No products are available in this collection right now.');
   expect(productService.getProducts).toHaveBeenLastCalledWith(
     expect.objectContaining({ page: 1, productCollection }),
