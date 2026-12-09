@@ -250,6 +250,27 @@ test('adds a catalog flower to the bag and sends only its ID and quantity at che
   expect(JSON.parse(localStorage.getItem('kvnflora.basket') ?? 'null')).toEqual([]);
 });
 
+test('places the bouquet video between new flowers and the community', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  vi.mocked(productService.getProducts).mockResolvedValue([{
+    _id: '507f1f77bcf86cd799439012', productName: 'Spring Roses', productPrice: 42,
+    productLeftCount: 2, productViews: 12, productImages: [], productStatus: ProductStatus.PROCESS,
+    productCollection: ProductCollection.DISH, createdAt: date, updatedAt: date,
+  }]);
+  vi.mocked(memberService.getTopUsers).mockResolvedValue([{
+    _id: '507f1f77bcf86cd799439034', memberNick: 'Garden Guest',
+  }]);
+  renderApp('/');
+
+  const newFlowers = await screen.findByRole('region', { name: 'New Flowers' });
+  await within(newFlowers).findByRole('heading', { name: 'Spring Roses' });
+  const community = await screen.findByRole('region', { name: 'KvnFlora Community' });
+  const video = screen.getByRole('region', { name: 'Bouquet inspiration' });
+  expect(newFlowers.nextElementSibling).toBe(video);
+  expect(video.nextElementSibling).toBe(community);
+  expect(screen.queryByRole('heading', { name: 'Most Viewed New Arrivals' })).not.toBeInTheDocument();
+});
+
 test('uses shared favorites and bag controls on New Flowers cards', async () => {
   const date = '2026-01-01T00:00:00.000Z';
   const product = {

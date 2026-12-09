@@ -4,7 +4,6 @@ import type { Product } from './product'
 
 export interface HomePageState {
 	newFlowers: Product[]
-	popularFlowers: Product[]
 	topUsers: PublicMember[]
 }
 

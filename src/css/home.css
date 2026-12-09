@@ -650,6 +650,27 @@
 	border-top: 1px solid var(--flora-line);
 	padding-block: var(--home-section-space) calc(var(--home-section-space) * 0.75);
 }
+.flora-new-flowers {
+	position: relative;
+	isolation: isolate;
+}
+.flora-new-flowers__watermark {
+	position: absolute;
+	z-index: -1;
+	/* Include the divider now rendered inside the content container. */
+	inset-block-start: calc(1px + clamp(3.5rem, 4.8vw, 4.5rem) - clamp(60px, 4.7vw, 70px));
+	inset-inline: 0;
+	padding-inline-end: clamp(0.75rem, 2vw, 1.875rem);
+	overflow-x: clip;
+	color: #123a30;
+	opacity: 0.05;
+	font: 700 clamp(4.75rem, 25vw, 24rem)/0.85 var(--flora-serif);
+	letter-spacing: -0.035em;
+	text-align: end;
+	white-space: nowrap;
+	pointer-events: none;
+	user-select: none;
+}
 .flora-section-heading {
 	display: flex;
 	align-items: flex-end;

@@ -9,7 +9,9 @@ import Hero from './Hero'
 import NewFlowers from './NewFlowers'
 import PopularFlowers from './PopularFlowers'
 import SignatureCollection from './SignatureCollection'
-import { setNewFlowers, setPopularFlowers } from './slice'
+import { setNewFlowers } from './slice'
+
+const newFlowerLimit = 4
 
 export default function HomePage() {
 	const dispatch = useAppDispatch()
@@ -17,23 +19,15 @@ export default function HomePage() {
 	useEffect(() => {
 		const controller = new AbortController()
 		void productService
-			.getProducts({ page: 1, limit: 12 }, controller.signal)
+			.getProducts({ page: 1, limit: newFlowerLimit }, controller.signal)
 			.then(
 				products => {
 					if (controller.signal.aborted) return
-					dispatch(setNewFlowers(products.slice(0, 4)))
-					const popular = products
-						.filter(product => (product.productViews ?? 0) > 0)
-						.sort(
-							(left, right) =>
-								(right.productViews ?? 0) - (left.productViews ?? 0),
-						)
-					dispatch(setPopularFlowers(popular.slice(0, 4)))
+					dispatch(setNewFlowers(products.slice(0, newFlowerLimit)))
 				},
 				() => {
 					if (controller.signal.aborted) return
 					dispatch(setNewFlowers([]))
-					dispatch(setPopularFlowers([]))
 				},
 			)
 		return () => controller.abort()
@@ -46,9 +40,9 @@ export default function HomePage() {
 			<PopularFlowers />
 			<SignatureCollection />
 			<NewFlowers />
+			<Advertisement />
 			<ActiveUsers />
 			<Events />
-			<Advertisement />
 		</main>
 	)
 }
