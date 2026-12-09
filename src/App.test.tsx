@@ -42,7 +42,7 @@ test.each([
   ['/products', 'Shop Flowers'],
   ['/orders', 'My Orders'],
   ['/member-page', 'My Account'],
-  ['/help', 'Help'],
+  ['/help', 'How can we help?'],
   ['/unknown', 'Find Your Perfect Bloom'],
 ])('renders the %s route as %s', async (path, page) => {
   renderApp(path);
@@ -62,6 +62,34 @@ test('opens navigation from the header and marks the current route in the drawer
 
   expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   expect(navigation.getByRole('link', { name: 'Shop' })).not.toHaveAttribute('aria-current');
+});
+
+test('opens the matching help answer from a support card and keeps ordering guidance available', async () => {
+  const user = userEvent.setup();
+  renderApp('/help');
+
+  const topics = within(screen.getByRole('navigation', { name: 'Help topics' }));
+  const questions = within(screen.getByRole('region', { name: 'Frequently asked questions' }));
+  const delivery = questions.getByRole('button', { name: 'How much does delivery cost?' });
+  expect(delivery).toHaveAttribute('aria-expanded', 'false');
+
+  await user.click(topics.getByRole('link', { name: 'Delivery' }));
+  expect(delivery).toHaveAttribute('aria-expanded', 'true');
+  expect(delivery).toHaveFocus();
+  expect(questions.getByText(/Delivery costs \$5.00 and is free/)).toBeVisible();
+  await user.keyboard('{Enter}');
+  expect(delivery).toHaveAttribute('aria-expanded', 'false');
+
+  await user.click(topics.getByRole('link', { name: 'Returns' }));
+  expect(questions.getByRole('button', { name: 'What should I have ready for a return inquiry?' }))
+    .toHaveAttribute('aria-expanded', 'true');
+  const support = within(screen.getByRole('complementary', { name: 'Customer care' }));
+  expect(support.getByRole('link', { name: 'example@gmail.com' })).toHaveAttribute('href', 'mailto:example@gmail.com');
+  expect(support.getByRole('link', { name: 'My Orders' })).toHaveAttribute('href', '/orders');
+  expect(support.getByRole('link', { name: 'My Account' })).toHaveAttribute('href', '/member-page');
+
+  await user.click(questions.getByRole('button', { name: 'How do I place an order?' }));
+  expect(questions.getByText('Final prices and availability are confirmed when you place your order.')).toBeVisible();
 });
 
 test('shows the four homepage occasions in order without shopping actions', async () => {

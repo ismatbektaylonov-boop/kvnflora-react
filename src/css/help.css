@@ -1,21 +1,226 @@
-.flora-faq {
-	max-width: 740px;
-	border-top: 1px solid var(--flora-line);
+.flora-help-hero .flora-customer-title {
+	max-width: 17ch;
+	text-wrap: balance;
 }
 
-.flora-faq details {
-	padding: 0.9rem 0;
-	border-bottom: 1px solid var(--flora-line);
+.flora-help-topics {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(0.65rem, 1.55vw, 1.3rem);
+	margin-block-end: clamp(2rem, 5vw, 4.5rem);
 }
 
-.flora-faq summary {
-	padding-block: 0.4rem;
-	color: var(--flora-deep);
-	font-weight: 700;
-	cursor: pointer;
+.flora-main .flora-help-topic {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: clamp(0.65rem, 1.4vw, 1rem);
+	padding: clamp(0.85rem, 2vw, 1.45rem);
+	border: 1px solid var(--customer-line);
+	border-radius: var(--customer-card-radius);
+	background: #fff;
+	color: var(--customer-forest);
+	transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.flora-faq p {
-	margin: 0.5rem 0 0;
+.flora-main .flora-help-topic:hover {
+	border-color: #bccfbd;
+	background: var(--customer-sage);
+}
+
+.flora-help-topic__icon {
+	display: grid;
+	place-items: center;
+	width: clamp(2.4rem, 4vw, 3.2rem);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--customer-sage);
+	color: var(--flora-green);
+}
+
+.flora-help-topic__icon svg,
+.flora-help-topic .flora-help-topic__arrow {
+	font-size: 1.2rem;
+}
+
+.flora-help-topic__arrow {
+	color: var(--flora-green);
+	transition: transform 180ms ease;
+}
+
+.flora-help-topic:hover .flora-help-topic__arrow {
+	transform: translateX(0.2rem);
+}
+
+.flora-help-topic strong {
+	display: block;
+	font: 650 clamp(1.22rem, 2vw, 1.55rem)/1.08 var(--flora-serif);
+}
+
+.flora-help-topic__description {
+	display: block;
+	margin-block-start: 0.25rem;
 	color: var(--flora-muted);
+	font-size: 0.84rem;
+	line-height: 1.45;
+}
+
+.flora-help-layout {
+	display: grid;
+	grid-template-columns: minmax(14rem, 0.46fr) minmax(0, 1fr);
+	align-items: start;
+	gap: clamp(1.75rem, 5vw, 5rem);
+}
+
+.flora-help-layout h2 {
+	margin: 0 0 clamp(0.9rem, 2vw, 1.45rem);
+	font: 600 var(--flora-section-title-size)/1.06 var(--flora-serif);
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+.flora-help-support__card {
+	padding: clamp(1.25rem, 3vw, 2rem);
+	border-radius: var(--customer-card-radius);
+	background: var(--customer-forest);
+	color: #fff;
+}
+
+.flora-help-support__card h3 {
+	margin: 0;
+	font: 600 1.65rem/1.12 var(--flora-serif);
+}
+
+.flora-help-support__card p {
+	margin: 0.65rem 0 0.85rem;
+	color: #e0ebe0;
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+
+.flora-main .flora-help-support__card a {
+	display: inline-block;
+	color: #fff;
+	font-size: 0.92rem;
+	font-weight: 750;
+	overflow-wrap: anywhere;
+	text-decoration: underline;
+	text-decoration-color: #bfd4b8;
+	text-underline-offset: 0.25em;
+}
+
+.flora-help-support__card a:focus-visible {
+	outline-color: #bfd4b8;
+}
+
+.flora-help-shortcuts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.2rem;
+	margin-block-start: 0.6rem;
+}
+
+.flora-faq__item {
+	border-block-end: 1px solid var(--customer-line);
+}
+
+.flora-faq__item:first-of-type {
+	border-block-start: 1px solid var(--customer-line);
+}
+
+.flora-faq__item h3 {
+	margin: 0;
+}
+
+.flora-faq__item button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	width: 100%;
+	min-height: 3.75rem;
+	padding: clamp(0.9rem, 2vw, 1.25rem) 0;
+	border: 0;
+	background: transparent;
+	color: var(--customer-forest);
+	font: 650 clamp(1.2rem, 2.15vw, 1.6rem)/1.15 var(--flora-serif);
+	text-align: start;
+}
+
+.flora-faq__item button:hover {
+	color: var(--flora-green);
+}
+
+.flora-faq__indicator {
+	position: relative;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	color: var(--flora-green);
+}
+
+.flora-faq__indicator::before,
+.flora-faq__indicator::after {
+	position: absolute;
+	inset: calc(50% - 0.75px) 0 auto;
+	height: 1.5px;
+	background: currentColor;
+	content: '';
+}
+
+.flora-faq__indicator::after {
+	transform: rotate(90deg);
+	transition: transform 240ms ease;
+}
+
+.flora-faq__item button[aria-expanded='true'] .flora-faq__indicator::after {
+	transform: rotate(0deg);
+}
+
+.flora-faq__panel {
+	display: grid;
+	grid-template-rows: 0fr;
+	visibility: hidden;
+	opacity: 0;
+	transition: grid-template-rows 240ms ease, opacity 180ms ease, visibility 0s 240ms;
+}
+
+.flora-faq__panel[aria-hidden='false'] {
+	grid-template-rows: 1fr;
+	visibility: visible;
+	opacity: 1;
+	transition-delay: 0s;
+}
+
+.flora-faq__clip {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.flora-faq__answer {
+	max-width: 66ch;
+	padding-block-end: clamp(1rem, 2vw, 1.4rem);
+	color: var(--flora-muted);
+	font-size: 0.95rem;
+	line-height: 1.7;
+}
+
+.flora-faq__answer p {
+	margin: 0;
+}
+
+.flora-faq__answer ul {
+	margin: 0.55rem 0 0;
+	padding-inline-start: 1.25rem;
+}
+
+@media (max-width: 800px) {
+	.flora-help-hero::after {
+		background: linear-gradient(90deg, rgb(12 45 36 / 93%), rgb(12 45 36 / 53%));
+	}
+
+	.flora-help-topics,
+	.flora-help-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
