@@ -60,13 +60,7 @@ export default function UserPage() {
 				) : (
 					<>
 						{authError && <p role='alert'>{authError}</p>}
-						<div className='flora-account-panel'>
-							<AuthenticationForm
-								mode={mode}
-								onMode={setMode}
-								onAuth={setAuthMember}
-							/>
-						</div>
+						<AuthenticationForm mode={mode} onMode={setMode} onAuth={setAuthMember} />
 					</>
 				)}
 			</div>
