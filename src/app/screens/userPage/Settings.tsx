@@ -3,8 +3,7 @@ import { mediaUrl } from '../../../lib/config'
 import type { Member } from '../../../lib/types/member'
 import { memberService } from '../../services/MemberService'
 import { apiMessage } from '../../services/api'
-
-const defaultAvatar = `${import.meta.env.BASE_URL}icons/default-user.png`
+import ProfileAvatar from './ProfileAvatar'
 
 export default function Settings({
 	member,
@@ -31,7 +30,8 @@ export default function Settings({
 
 	async function save(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
-		const input = new FormData(event.currentTarget)
+		const form = event.currentTarget
+		const input = new FormData(form)
 		if (!file) input.delete('memberImage')
 		if (file && file.size > 5 * 1024 * 1024) {
 			setError('Choose an image smaller than 5 MB.')
@@ -43,6 +43,9 @@ export default function Settings({
 		setMessage('')
 		try {
 			onUpdate(await memberService.updateMember(input))
+			const photo = form.elements.namedItem('memberImage')
+			if (photo instanceof HTMLInputElement) photo.value = ''
+			setFile(null)
 			setMessage('Your profile was saved.')
 		} catch (error) {
 			setError(apiMessage(error, 'Could not save your profile.'))
@@ -52,68 +55,82 @@ export default function Settings({
 	}
 
 	return (
-		<div className='flora-account-panel'>
-			<h2>Profile</h2>
-			<img
-				className='flora-account-avatar'
-				src={preview || mediaUrl(member.memberImage) || defaultAvatar}
-				alt=''
-				onError={event => {
-					if (!event.currentTarget.src.endsWith(defaultAvatar))
-						event.currentTarget.src = defaultAvatar
+		<section className='flora-account-panel' id='profile-details' aria-labelledby='flora-profile-title'>
+			<header className='flora-account-panel__header'>
+				<h2 id='flora-profile-title'>Profile details</h2>
+				<p>Keep your contact and delivery information up to date.</p>
+			</header>
+			<form
+				className='flora-account-form'
+				onSubmit={save}
+				onReset={() => {
+					setFile(null)
+					setError('')
+					setMessage('')
 				}}
-			/>
-			<form className='flora-form' onSubmit={save}>
-				<label>
-					Name
-					<input
-						name='memberNick'
-						defaultValue={member.memberNick}
-						autoComplete='username'
-						required
-					/>
-				</label>
-				<label>
-					Phone
-					<input
-						name='memberPhone'
-						type='tel'
-						defaultValue={member.memberPhone}
-						autoComplete='tel'
-						required
-					/>
-				</label>
-				<label>
-					Address
-					<input
-						name='memberAddress'
-						defaultValue={member.memberAddress ?? ''}
-						autoComplete='street-address'
-					/>
-				</label>
-				<label>
-					About you
-					<textarea
-						name='memberDesc'
-						defaultValue={member.memberDesc ?? ''}
-						rows={3}
-					/>
-				</label>
-				<label>
-					Profile photo
-					<input
-						name='memberImage'
-						type='file'
-						accept='image/jpeg,image/png,image/webp'
-						onChange={event => setFile(event.target.files?.[0] ?? null)}
-					/>
-				</label>
-				{error && <p role='alert'>{error}</p>}
-				{message && <p role='status'>{message}</p>}
-				<button className='flora-button' type='submit' disabled={pending}>
-					{pending ? 'Saving…' : 'Save profile'}
-				</button>
+			>
+				<fieldset disabled={pending}>
+					<div className='flora-account-photo'>
+						<ProfileAvatar name={member.memberNick} src={preview || mediaUrl(member.memberImage)} />
+						<div>
+							<label htmlFor='profile-photo'>Profile photo</label>
+							<p id='profile-photo-help'>JPEG, PNG, or WebP, up to 5 MB.</p>
+							<input
+								id='profile-photo'
+								name='memberImage'
+								type='file'
+								accept='image/jpeg,image/png,image/webp'
+								aria-describedby='profile-photo-help'
+								onChange={event => setFile(event.target.files?.[0] ?? null)}
+							/>
+						</div>
+					</div>
+					<div className='flora-account-fields'>
+						<label>
+							Name
+							<input
+								name='memberNick'
+								defaultValue={member.memberNick}
+								autoComplete='username'
+								required
+							/>
+						</label>
+						<label>
+							Phone number
+							<input
+								name='memberPhone'
+								type='tel'
+								defaultValue={member.memberPhone}
+								autoComplete='tel'
+								required
+							/>
+						</label>
+						<label className='flora-account-fields__wide'>
+							Delivery address
+							<input
+								id='delivery-address'
+								name='memberAddress'
+								defaultValue={member.memberAddress ?? ''}
+								autoComplete='street-address'
+							/>
+						</label>
+						<label className='flora-account-fields__wide'>
+							About you
+							<textarea name='memberDesc' defaultValue={member.memberDesc ?? ''} rows={3} />
+						</label>
+					</div>
+					<div className='flora-account-form__footer'>
+						{error && <p role='alert'>{error}</p>}
+						{message && <p role='status'>{message}</p>}
+						<div className='flora-account-form__actions'>
+							<button className='flora-button flora-customer-button--quiet' type='reset'>Cancel</button>
+							<button className='flora-button' type='submit'>
+								{pending ? 'Saving…' : 'Save profile'}
+							</button>
+						</div>
+					</div>
+				</fieldset>
 			</form>
-		</div>
+		</section>
 	)
 }

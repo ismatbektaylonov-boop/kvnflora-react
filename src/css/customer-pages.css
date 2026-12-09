@@ -1,0 +1,105 @@
+.flora-customer-page {
+	--customer-forest: #123a30;
+	--customer-sage: #f0f4ef;
+	--customer-line: #dce5db;
+	--customer-card-radius: 0.75rem;
+	background: #fafbf6;
+	color: var(--customer-forest);
+}
+
+.flora-content.flora-customer-content,
+.flora-customer-page .flora-orders-hero__copy {
+	max-width: 90rem;
+}
+
+.flora-customer-page .flora-customer-title {
+	margin: 0;
+	color: inherit;
+	font: 600 clamp(2.65rem, 5.5vw, 4.5rem)/0.98 var(--flora-serif);
+	letter-spacing: -0.045em;
+}
+
+.flora-customer-intro {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+	margin-block-end: clamp(1.35rem, 3vw, 2.35rem);
+}
+
+.flora-customer-intro h2,
+.flora-orders-signin h2 {
+	margin: 0;
+	font: 600 var(--flora-section-title-size)/1.06 var(--flora-serif);
+	letter-spacing: -0.035em;
+}
+
+.flora-customer-intro p {
+	max-width: 38ch;
+	margin: 0;
+	color: var(--flora-muted);
+	font-size: 0.9375rem;
+	line-height: 1.55;
+}
+
+.flora-customer-identity {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	padding: clamp(1.2rem, 2.3vw, 1.8rem);
+	overflow-wrap: anywhere;
+}
+
+.flora-customer-identity h2 {
+	margin: 0;
+	font: 600 clamp(1.4rem, 2vw, 1.7rem)/1.04 var(--flora-serif);
+}
+
+.flora-customer-identity p {
+	margin: 0.35rem 0 0;
+	color: #d2e1d5;
+	font-size: 0.82rem;
+}
+
+.flora-profile-avatar {
+	display: grid;
+	flex: none;
+	place-items: center;
+	overflow: hidden;
+	width: var(--profile-avatar-size, 3.5rem);
+	aspect-ratio: 1;
+	border: 1px solid #ccd9c9;
+	border-radius: 50%;
+	background: #e2ecdd;
+	color: var(--customer-forest);
+	font: 600 var(--profile-avatar-font, 1.65rem)/1 var(--flora-serif);
+}
+
+.flora-profile-avatar img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.flora-customer-page .flora-button {
+	border-radius: 0.375rem;
+}
+
+.flora-customer-page .flora-button.flora-customer-button--quiet {
+	border-color: var(--customer-line);
+	background: transparent;
+	color: var(--customer-forest);
+}
+
+.flora-customer-page .flora-button.flora-customer-button--quiet:hover:not(:disabled) {
+	background: var(--customer-sage);
+}
+
+@media (max-width: 700px) {
+	.flora-customer-intro {
+		flex-direction: column;
+		align-items: start;
+		gap: 0.6rem;
+	}
+}

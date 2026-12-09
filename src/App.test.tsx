@@ -18,6 +18,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.spyOn(memberService, 'getMember').mockResolvedValue(null);
   vi.spyOn(memberService, 'getTopUsers').mockResolvedValue([]);
+  vi.spyOn(orderService, 'getMyOrders').mockResolvedValue([]);
   vi.spyOn(productService, 'getProducts').mockResolvedValue([]);
   vi.spyOn(productService, 'getSignatureProducts').mockResolvedValue([]);
 });
@@ -237,7 +238,8 @@ test('adds a catalog flower to the bag and sends only its ID and quantity at che
   vi.mocked(productService.getProducts).mockResolvedValue([product]);
   vi.spyOn(productService, 'getProduct').mockResolvedValue(product);
   const checkout = vi.spyOn(orderService, 'createOrder').mockResolvedValue(order);
-  vi.spyOn(orderService, 'getMyOrders').mockResolvedValue([order]);
+  vi.mocked(orderService.getMyOrders).mockImplementation(async ({ orderStatus }) =>
+    orderStatus === OrderStatus.PAUSE ? [order] : []);
 
   const user = userEvent.setup();
   renderApp('/products');
@@ -251,6 +253,88 @@ test('adds a catalog flower to the bag and sends only its ID and quantity at che
   expect(await screen.findByRole('heading', { name: 'Order 99439022' })).toBeInTheDocument();
   expect(checkout).toHaveBeenCalledWith([{ productId: product._id, itemQuantity: 2 }]);
   expect(JSON.parse(localStorage.getItem('kvnflora.basket') ?? 'null')).toEqual([]);
+});
+
+test('counts orders across backend pages and refreshes the status tabs after updates', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  vi.mocked(memberService.getMember).mockResolvedValue({
+    _id: 'member', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 3, memberAddress: '10 Garden Lane',
+    createdAt: date, updatedAt: date,
+  });
+  const orders = Array.from({ length: 101 }, (_, index) => ({
+    _id: String(10000000 + index), orderStatus: OrderStatus.PAUSE, orderTotal: 69,
+    orderDelivery: 5, createdAt: date, updatedAt: date,
+  }));
+  vi.mocked(orderService.getMyOrders).mockImplementation(async ({ page, limit, orderStatus }) =>
+    orders.filter(order => order.orderStatus === orderStatus).slice((page - 1) * limit, page * limit));
+  const update = vi.spyOn(orderService, 'updateOrder').mockImplementation(async ({ orderId, orderStatus }) => {
+    const index = orders.findIndex(order => order._id === orderId);
+    const order = { ...orders[index], orderStatus };
+    orders[index] = order;
+    return order;
+  });
+  const user = userEvent.setup();
+  renderApp('/orders');
+
+  expect(await screen.findByRole('tab', { name: 'Pending, 101 orders', selected: true })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'In Progress, 0 orders' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Completed, 0 orders' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Edit delivery address' })).toHaveAttribute('href', '/member-page#delivery-address');
+  expect(screen.getByText('10 Garden Lane')).toBeInTheDocument();
+  expect(screen.getByText('Page 1 of 11')).toBeInTheDocument();
+
+  await user.click(screen.getAllByRole('button', { name: 'Confirm order' })[0]);
+  await screen.findByRole('tab', { name: 'In Progress, 1 order', selected: true });
+  expect(update).toHaveBeenCalledWith({ orderId: '10000000', orderStatus: OrderStatus.PROCESS });
+  expect(screen.getByRole('tab', { name: 'Pending, 100 orders' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Mark as received' }));
+  await screen.findByRole('tab', { name: 'Completed, 1 order', selected: true });
+  expect(update).toHaveBeenCalledWith({ orderId: '10000000', orderStatus: OrderStatus.FINISH });
+  expect(screen.getByRole('tab', { name: 'In Progress, 0 orders' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('tab', { name: 'Pending, 100 orders' }));
+  await user.click(screen.getAllByRole('button', { name: 'Cancel order' })[0]);
+  await screen.findByRole('tab', { name: 'Pending, 99 orders', selected: true });
+  expect(update).toHaveBeenCalledWith({ orderId: '10000001', orderStatus: OrderStatus.DELETE });
+});
+
+test('loads profile details into the account form and updates the sidebar after saving', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const member = {
+    _id: 'member', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 12, memberAddress: '10 Garden Lane',
+    memberDesc: 'I grow tulips.', createdAt: date, updatedAt: date,
+  };
+  vi.mocked(memberService.getMember).mockResolvedValue(member);
+  const update = vi.spyOn(memberService, 'updateMember').mockResolvedValue({
+    ...member, memberNick: 'Rose Guest',
+  });
+  const user = userEvent.setup();
+  renderApp('/member-page');
+
+  const profile = within(await screen.findByRole('region', { name: 'Profile details' }));
+  const sidebar = within(screen.getByRole('complementary', { name: 'Account overview' }));
+  expect(sidebar.getByRole('heading', { name: 'Garden Guest' })).toBeInTheDocument();
+  expect(sidebar.getByText('12 points')).toBeInTheDocument();
+  const address = profile.getByLabelText('Delivery address');
+  expect(address).toHaveValue(member.memberAddress);
+  await user.clear(address);
+  await user.click(profile.getByRole('button', { name: 'Cancel' }));
+  expect(address).toHaveValue(member.memberAddress);
+
+  const name = profile.getByLabelText('Name', { exact: true });
+  await user.clear(name);
+  await user.type(name, 'Rose Guest');
+  await user.click(profile.getByRole('button', { name: 'Save profile' }));
+  expect(await sidebar.findByRole('heading', { name: 'Rose Guest' })).toBeInTheDocument();
+  expect(profile.getByRole('status')).toHaveTextContent('Your profile was saved.');
+  const form = update.mock.calls[0][0];
+  expect(form.get('memberNick')).toBe('Rose Guest');
+  expect(form.get('memberAddress')).toBe(member.memberAddress);
+  expect(form.get('memberDesc')).toBe(member.memberDesc);
+  expect(form.has('memberImage')).toBe(false);
 });
 
 test('places the bouquet video between new flowers and the community', async () => {

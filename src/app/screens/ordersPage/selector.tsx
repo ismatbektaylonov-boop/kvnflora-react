@@ -3,13 +3,4 @@ import type { RootState } from '../../store'
 
 export type VisibleOrderStatus = Exclude<OrderStatus, OrderStatus.DELETE>
 
-export function selectOrders(state: RootState, status: VisibleOrderStatus) {
-	switch (status) {
-		case OrderStatus.PAUSE:
-			return state.ordersPage.pausedOrders
-		case OrderStatus.PROCESS:
-			return state.ordersPage.processOrders
-		case OrderStatus.FINISH:
-			return state.ordersPage.finishedOrders
-	}
-}
+export const selectOrderGroups = (state: RootState) => state.ordersPage
