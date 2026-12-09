@@ -63,6 +63,18 @@ test('opens navigation from the header and marks the current route in the drawer
   expect(navigation.getByRole('link', { name: 'Shop' })).not.toHaveAttribute('aria-current');
 });
 
+test('shows the four homepage occasions in order without shopping actions', async () => {
+  renderApp('/');
+
+  const events = within(await screen.findByRole('region', { name: 'Flowers for Every Moment' }));
+  expect(events.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent)).toEqual([
+    'Love & Romance', 'Birthday', 'Wedding', 'Thank You',
+  ]);
+  expect(events.getAllByRole('img')).toHaveLength(4);
+  expect(events.queryByRole('link')).not.toBeInTheDocument();
+  expect(events.queryByRole('button')).not.toBeInTheDocument();
+});
+
 test.each([
   ['Bouquets', ProductCollection.DISH],
   ['Plants', ProductCollection.DESERT],
