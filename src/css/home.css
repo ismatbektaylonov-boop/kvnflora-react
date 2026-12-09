@@ -498,6 +498,24 @@
 	}
 }
 
+.flora-collection-banner {
+	position: relative;
+	overflow: hidden;
+	height: max(7rem, 18.5vw);
+}
+
+.flora-collection-banner img {
+	position: absolute;
+	inset: 50% auto auto 0;
+	display: block;
+	width: 100%;
+	/* Keep only the central 516px of the 724px source to clip its white bands. */
+	height: calc(100% * 724 / 516);
+	object-fit: cover;
+	object-position: center;
+	transform: translateY(-50%);
+}
+
 .flora-community {
 	--community-gap: clamp(1.25rem, 4vw, 3.5rem);
 	color: var(--flora-deep);

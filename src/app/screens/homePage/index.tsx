@@ -7,7 +7,6 @@ import Categories from './Categories'
 import Events from './Events'
 import Hero from './Hero'
 import NewFlowers from './NewFlowers'
-import PopularFlowers from './PopularFlowers'
 import SignatureCollection from './SignatureCollection'
 import { setNewFlowers } from './slice'
 
@@ -37,7 +36,16 @@ export default function HomePage() {
 		<main className='homepage flora-main' id='main-content' tabIndex={-1}>
 			<Hero />
 			<Categories />
-			<PopularFlowers />
+			<div className='flora-collection-banner' id='collections'>
+				<img
+					src={`${import.meta.env.BASE_URL}img/kvnflora-banner.png`}
+					alt='KvnFlora'
+					width={2172}
+					height={724}
+					loading='lazy'
+					decoding='async'
+				/>
+			</div>
 			<SignatureCollection />
 			<NewFlowers />
 			<Advertisement />

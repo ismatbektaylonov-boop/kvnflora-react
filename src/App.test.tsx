@@ -38,12 +38,12 @@ function renderApp(path: string) {
 }
 
 test.each([
-  ['/', 'Find Your Perfect Bloom'],
+  ['/', 'Bringing Nature Home'],
   ['/products', 'Shop Flowers'],
   ['/orders', 'My Orders'],
   ['/member-page', 'My Account'],
   ['/help', 'How can we help?'],
-  ['/unknown', 'Find Your Perfect Bloom'],
+  ['/unknown', 'Bringing Nature Home'],
 ])('renders the %s route as %s', async (path, page) => {
   renderApp(path);
 
@@ -158,14 +158,25 @@ test('sorts and filters the catalog across API pages before paginating', async (
   expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('newest');
 });
 
+test('places the KvnFlora banner between Categories and Signature Collection', () => {
+  renderApp('/');
+
+  const main = within(screen.getByRole('main'));
+  const image = main.getByRole('img', { name: 'KvnFlora' });
+  const banner = image.parentElement;
+  expect(image).toHaveAttribute('src', '/img/kvnflora-banner.png');
+  expect(banner).toHaveAttribute('id', 'collections');
+  expect(banner?.children).toHaveLength(1);
+  expect(banner?.textContent).toBe('');
+  expect(banner?.previousElementSibling).toBe(main.getByRole('region', { name: 'Categories' }));
+  expect(banner?.nextElementSibling).toBe(main.getByRole('region', { name: 'Signature Collection' }));
+  expect(main.queryByRole('heading', { name: 'Find Your Perfect Bloom' })).not.toBeInTheDocument();
+});
+
 test('searches flower edits and opens a saved edit from another page', async () => {
   const user = userEvent.setup();
   localStorage.setItem('kvnflora.saved-flower-edits', JSON.stringify(['peace-lily']));
   renderApp('/');
-
-  const bloom = within(screen.getByRole('region', { name: 'Find Your Perfect Bloom' }));
-  expect(bloom.queryByRole('article')).not.toBeInTheDocument();
-  expect(bloom.queryByRole('img')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Search flower edits' }));
   await user.type(screen.getByRole('searchbox'), 'tulip');
@@ -174,7 +185,7 @@ test('searches flower edits and opens a saved edit from another page', async () 
   expect(search.queryByRole('link', { name: 'Peace Lily' })).not.toBeInTheDocument();
   await user.keyboard('{Escape}');
 
-  await user.click(await bloom.findByRole('link', { name: 'Shop flowers' }));
+  await user.click(await screen.findByRole('link', { name: 'Shop All Plants' }));
   expect(await screen.findByRole('heading', { name: 'Shop Flowers' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
