@@ -16,6 +16,7 @@ import UserPage from './app/screens/userPage'
 import './css/footer.css'
 import './css/index.css'
 import './css/navbar.css'
+import './css/bag.css'
 
 const savedEditsKey = 'kvnflora.saved-flower-edits'
 
