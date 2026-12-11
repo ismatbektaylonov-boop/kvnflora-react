@@ -1,71 +1,148 @@
 .flora-footer {
-	background: var(--flora-deep);
-	color: var(--flora-white);
-	padding-block: clamp(42px, 7vw, 90px) 20px;
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	padding-block: clamp(2.75rem, 6vw, 5.25rem) 1.25rem;
+	background: radial-gradient(ellipse at 95% 100%, #234b38, transparent 58%), #102e27;
+	color: #fbfaf3;
+}
+
+.flora-footer::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: -5.5rem -4rem auto auto;
+	width: clamp(15rem, 32vw, 30rem);
+	aspect-ratio: 2 / 3;
+	background: url('/img/home/hero-decorative-monstera.webp') center / contain no-repeat;
+	opacity: 0.18;
+	filter: saturate(0.55);
+	transform: rotate(-16deg);
+	pointer-events: none;
+}
+
+.flora-footer .flora-shell {
+	max-width: 87rem;
 }
 
 .flora-footer__main {
 	display: grid;
-	grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
-	gap: 28px;
-	padding-bottom: clamp(32px, 5vw, 62px);
+	grid-template-columns: minmax(0, 1.75fr) repeat(2, minmax(0, 1fr));
+	gap: clamp(1.5rem, 5vw, 4.5rem);
+	padding-bottom: clamp(2rem, 4.5vw, 3.75rem);
 }
 
 .flora-footer .flora-brand {
-	color: var(--flora-white);
+	gap: 0.8rem;
+	color: inherit;
+	font-size: clamp(2.55rem, 4.5vw, 3.75rem);
 }
 .flora-footer .flora-brand img {
+	box-sizing: border-box;
+	width: clamp(2.5rem, 4vw, 3.25rem);
+	height: auto;
+	aspect-ratio: 1;
+	padding: 0.2rem;
+	border: 1px solid rgb(220 232 213 / 45%);
 	background: var(--flora-mist);
 	border-radius: 50%;
 }
 .flora-footer__intro p {
-	max-width: 31ch;
-	margin-top: 0.9rem;
+	max-width: 33ch;
+	margin: 0.95rem 0 0;
 	color: var(--flora-sage);
-	font-size: 0.91rem;
-	line-height: 1.6;
+	font-size: 0.94rem;
+	line-height: 1.65;
 }
-.flora-footer nav {
+
+.flora-footer__nav {
 	display: grid;
 	align-content: start;
 	justify-items: start;
-	gap: 8px;
 }
-.flora-footer nav h2 {
-	margin: 0 0 6px;
-	font: 650 1.25rem/1.1 var(--flora-serif);
+.flora-footer__nav h2 {
+	margin: 0 0 0.55rem;
+	font: 650 1.55rem/1.15 var(--flora-serif);
 }
-.flora-footer nav a {
-	min-height: 28px;
+.flora-footer__nav a {
+	display: inline-flex;
+	min-height: 2.1rem;
+	align-items: center;
 	color: var(--flora-sage);
-	font-size: 0.85rem;
+	font-size: 0.88rem;
 }
-.flora-footer nav a:hover {
+.flora-footer__nav a:hover {
 	color: var(--flora-white);
 	text-decoration: underline;
+	text-underline-offset: 0.25em;
 }
+
 .flora-footer :focus-visible {
 	outline-color: var(--flora-sage);
 }
+
+.flora-footer__bottom {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-top: 1.2rem;
+	border-top: 1px solid rgb(220 232 213 / 24%);
+}
+.flora-footer__social {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+}
+.flora-footer__social a {
+	box-sizing: border-box;
+	display: grid;
+	width: 44px;
+	height: 44px;
+	place-items: center;
+	border: 1px solid rgb(220 232 213 / 38%);
+	border-radius: 50%;
+	background: rgb(255 255 255 / 5%);
+	color: #fbfaf3;
+}
+.flora-footer__social svg {
+	font-size: 19px;
+}
+.flora-footer__social a:hover {
+	border-color: var(--flora-sage);
+	background: var(--flora-sage);
+	color: var(--flora-deep);
+}
 .flora-footer__copyright {
-	border-top: 1px solid rgb(220 232 213 / 35%);
 	margin: 0;
-	padding-top: 16px;
 	color: var(--flora-sage);
-	font-size: 0.72rem;
+	font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.flora-footer__social a {
+		transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+	}
 }
 
 @media (max-width: 620px) {
 	.flora-footer__main {
-		grid-template-columns: 1fr 1fr;
-		gap: 22px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 1.8rem;
 	}
 	.flora-footer__intro {
 		grid-column: 1 / -1;
 	}
-	.flora-footer nav a {
-		display: flex;
+	.flora-footer__nav a {
 		min-height: 44px;
-		align-items: center;
+	}
+	.flora-footer__bottom {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.flora-footer::before {
+		inset-block: auto -4rem;
+		inset-inline-end: -6rem;
 	}
 }

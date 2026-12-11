@@ -187,13 +187,8 @@
 	padding: 0 22px;
 	border: 0;
 	border-radius: 2px;
-	background: var(--hero-accent);
-	color: #14290c;
 	font-size: 14px;
 	font-weight: 700;
-}
-.flora-main .flora-hero .flora-hero__cta:hover {
-	background: #89b644;
 }
 .flora-hero__pothos {
 	grid-area: hanging;
