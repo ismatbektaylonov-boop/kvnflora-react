@@ -6,12 +6,27 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Drawer from '@mui/material/Drawer'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { categoryArtwork } from '../../../lib/data/productCollections'
 import { useGlobals } from '../../hooks/useGlobals'
 import type { FlowerEditId } from '../../screens/homePage/editorial'
 import { flowerEdits } from '../../screens/homePage/editorial'
 import Basket from './Basket'
+
+type PanelResult = {
+	id: string
+	name: string
+	to: string
+	image?: string
+	description?: string
+}
+
+const searchCategories: PanelResult[] = (['bouquets', 'flower-boxes', 'plants'] as const).map(slug => ({
+	id: slug,
+	to: `/products?collection=${slug}`,
+	...categoryArtwork[slug],
+}))
 
 function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 	return (
@@ -41,11 +56,13 @@ function HomeLinks({ onSelect }: { onSelect?: () => void }) {
 export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 	const { authMember, authLoading, setAuthDialog } = useGlobals()
 	const [drawerOpen, setDrawerOpen] = useState(false)
-	const [panel, setPanel] = useState<'search' | 'favorites' | null>(null)
+	const [panel, setPanel] = useState<'search' | 'favorites'>('search')
+	const [panelOpen, setPanelOpen] = useState(false)
 	const [query, setQuery] = useState('')
 	const [scrolled, setScrolled] = useState(false)
-	const dialogTitle = useId()
+	const dialogId = useId()
 	const menuId = useId()
+	const searchInput = useRef<HTMLInputElement>(null)
 
 	useEffect(() => {
 		function syncScroll() {
@@ -58,17 +75,33 @@ export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 	}, [])
 
 	const normalizedQuery = query.trim().toLowerCase()
-	const results = flowerEdits.filter(edit =>
-		panel === 'favorites'
-			? saved.includes(edit.id)
-			: `${edit.name} ${edit.description}`
-					.toLowerCase()
-					.includes(normalizedQuery),
-	)
+	const showCategories = panel === 'search' && !normalizedQuery
+	const results: PanelResult[] = showCategories
+		? searchCategories
+		: flowerEdits
+				.filter(edit =>
+					panel === 'favorites'
+						? saved.includes(edit.id)
+						: `${edit.name} ${edit.description}`.toLowerCase().includes(normalizedQuery),
+				)
+				.map(edit => ({
+					id: edit.id,
+					name: edit.name,
+					to: `/#${edit.id}`,
+					...(panel === 'search' && {
+						image: `home/${edit.image.file}.webp`,
+						description: edit.description,
+					}),
+				}))
 
 	function openSearch() {
 		setQuery('')
 		setPanel('search')
+		setPanelOpen(true)
+	}
+
+	function closePanel() {
+		setPanelOpen(false)
 	}
 
 	function closeDrawer() {
@@ -113,7 +146,9 @@ export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 						<button
 							type='button'
 							className='flora-icon-button'
-							aria-label='Search flower edits'
+							aria-label='Search flowers'
+							aria-haspopup='dialog'
+							aria-controls={panelOpen && panel === 'search' ? dialogId : undefined}
 							onClick={openSearch}
 						>
 							<Search />
@@ -196,6 +231,7 @@ export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 						onClick={() => {
 							closeDrawer()
 							setPanel('favorites')
+							setPanelOpen(true)
 						}}
 					>
 						Favorites
@@ -204,47 +240,103 @@ export function SiteNavbar({ saved }: { saved: FlowerEditId[] }) {
 			</Drawer>
 
 			<Dialog
-				open={panel !== null}
-				onClose={() => setPanel(null)}
-				aria-labelledby={dialogTitle}
+				open={panelOpen}
+				onClose={closePanel}
+				aria-labelledby={`${dialogId}-title`}
 				fullWidth
 				maxWidth='xs'
-				slotProps={{ paper: { className: 'flora-panel' } }}
+				slotProps={{
+					backdrop: {
+						className: panel === 'search' ? 'flora-search-backdrop' : undefined,
+					},
+					paper: {
+						id: dialogId,
+						className:
+							panel === 'search' ? 'flora-panel flora-search-panel' : 'flora-panel',
+					},
+				}}
 			>
-				<DialogTitle id={dialogTitle} className='flora-panel__title'>
-					{panel === 'favorites' ? 'Saved Flower Edits' : 'Search Flower Edits'}
+				<DialogTitle component='div' className='flora-panel__title'>
+					<h2 id={`${dialogId}-title`}>
+						{panel === 'favorites' ? 'Saved Flower Edits' : 'Search Flowers'}
+					</h2>
 					<button
 						type='button'
 						className='flora-icon-button'
 						aria-label='Close panel'
-						onClick={() => setPanel(null)}
+						onClick={closePanel}
 					>
 						<Close />
 					</button>
 				</DialogTitle>
-				<DialogContent>
+				<DialogContent className='flora-panel__content'>
 					{panel === 'search' && (
-						<input
-							className='flora-search'
-							type='search'
-							aria-label='Search flower edits'
-							placeholder='Try tulips or roses'
-							value={query}
-							onChange={event => setQuery(event.target.value)}
-							autoFocus
-						/>
+						<div className='flora-search-field'>
+							<Search />
+							<input
+								ref={searchInput}
+								type='search'
+								aria-label='Search flowers'
+								placeholder='Try tulips or roses'
+								value={query}
+								onChange={event => setQuery(event.target.value)}
+								autoFocus
+							/>
+							{query && (
+								<button
+									type='button'
+									className='flora-icon-button flora-search-field__clear'
+									aria-label='Clear search'
+									onClick={() => {
+											setQuery('')
+											searchInput.current?.focus()
+										}}
+								>
+									<Close />
+								</button>
+							)}
+						</div>
+					)}
+					{panel === 'search' && results.length > 0 && (
+						<p id={`${dialogId}-results`} className='flora-search-panel__label'>
+							{showCategories ? 'Categories' : 'Matching edits'}
+						</p>
 					)}
 					{results.length ? (
 						<ul
 							className='flora-panel__results'
-							aria-label={
-								panel === 'favorites' ? 'Saved edits' : 'Matching edits'
-							}
+							aria-label={panel === 'favorites' ? 'Saved edits' : undefined}
+							aria-labelledby={panel === 'search' ? `${dialogId}-results` : undefined}
 						>
-							{results.map(edit => (
-								<li key={edit.id}>
-								<Link to={`/#${edit.id}`} onClick={() => setPanel(null)}>
-										{edit.name}
+							{results.map(result => (
+								<li key={result.id}>
+									<Link
+										to={result.to}
+										aria-label={result.description ? result.name : undefined}
+									aria-describedby={
+											result.description ? `${dialogId}-${result.id}-description` : undefined
+									}
+									onClick={closePanel}
+									>
+										{result.image && (
+											<img
+												src={`${import.meta.env.BASE_URL}img/${result.image}`}
+												width={48}
+												height={48}
+												alt=''
+											/>
+										)}
+										<span className={panel === 'search' ? 'flora-search-panel__edit' : undefined}>
+											{result.name}
+											{result.description && (
+													<span
+													id={`${dialogId}-${result.id}-description`}
+														className='flora-search-panel__description'
+													>
+													{result.description}
+													</span>
+											)}
+										</span>
 										<ArrowForward />
 								</Link>
 								</li>

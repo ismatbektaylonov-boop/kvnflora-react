@@ -173,20 +173,38 @@ test('places the KvnFlora banner between Categories and Signature Collection', (
   expect(main.queryByRole('heading', { name: 'Find Your Perfect Bloom' })).not.toBeInTheDocument();
 });
 
-test('searches flower edits and opens a saved edit from another page', async () => {
+test('shows categories in search, filters flower edits, and opens a saved edit', async () => {
   const user = userEvent.setup();
   localStorage.setItem('kvnflora.saved-flower-edits', JSON.stringify(['peace-lily']));
   renderApp('/');
 
-  await user.click(screen.getByRole('button', { name: 'Search flower edits' }));
-  await user.type(screen.getByRole('searchbox'), 'tulip');
-  const search = within(screen.getByRole('dialog', { name: 'Search Flower Edits' }));
+  await user.click(screen.getByRole('button', { name: 'Search flowers' }));
+  const search = within(screen.getByRole('dialog', { name: 'Search Flowers' }));
+  const categories = within(search.getByRole('list', { name: 'Categories' }));
+  expect(categories.getAllByRole('link').map(link => link.textContent)).toEqual([
+    'Bouquet', 'Flower Box', 'Potted Plant',
+  ]);
+  for (const [name, slug, image] of [
+    ['Bouquet', 'bouquets', 'category-bouquet.png'],
+    ['Flower Box', 'flower-boxes', 'category-flower-box.png'],
+    ['Potted Plant', 'plants', 'category-potted-plant.png'],
+  ]) {
+    const link = categories.getByRole('link', { name });
+    expect(link).toHaveAttribute('href', '/products?collection=' + slug);
+    expect(link.querySelector('img')).toHaveAttribute('src', '/img/' + image);
+  }
+
+  await user.type(search.getByRole('searchbox'), 'tulip');
   expect(search.getByRole('link', { name: 'Seasonal Blooms' })).toHaveAttribute('href', '/#seasonal-blooms');
   expect(search.queryByRole('link', { name: 'Peace Lily' })).not.toBeInTheDocument();
-  await user.keyboard('{Escape}');
+  await user.click(search.getByRole('button', { name: 'Clear search' }));
+  expect(search.getByRole('searchbox')).toHaveValue('');
+  expect(search.getByRole('searchbox')).toHaveFocus();
+  await user.click(search.getByRole('link', { name: 'Potted Plant' }));
 
-  await user.click(await screen.findByRole('link', { name: 'Shop All Plants' }));
   expect(await screen.findByRole('heading', { name: 'Shop Flowers' })).toBeInTheDocument();
+  const collections = within(screen.getByRole('group', { name: 'Collection' }));
+  expect(collections.getByRole('button', { name: 'Plants', pressed: true })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
   await user.click(drawer.getByRole('button', { name: 'Favorites' }));

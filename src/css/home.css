@@ -108,16 +108,18 @@
 	overflow: clip;
 	min-height: clamp(620px, 48vw, 728px);
 	display: grid;
-	grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.91fr) minmax(
-			0,
-			0.89fr
-		) minmax(0, 1.01fr);
+	grid-template-columns:
+		minmax(0, 1.24fr) minmax(0, 0.91fr) minmax(0, 0.89fr)
+		minmax(0, 1.01fr);
 	grid-template-areas: 'hanging tulips roses feature' 'intro tulips roses feature';
 	grid-template-rows: minmax(clamp(350px, 32vw, 470px), auto) 1fr;
 	column-gap: var(--hero-column-gap);
 	align-items: start;
 	padding-block: clamp(36px, 3.75vw, 60px) clamp(1.25rem, 2.2vw, 2rem);
-	padding-inline: max(var(--flora-gutter), calc((100% - 92rem) / 2 + var(--flora-gutter)));
+	padding-inline: max(
+		var(--flora-gutter),
+		calc((100% - 92rem) / 2 + var(--flora-gutter))
+	);
 	background: var(--hero-background);
 	color: var(--hero-heading);
 	font-family: var(--flora-sans);
@@ -501,7 +503,8 @@
 .flora-collection-banner {
 	position: relative;
 	overflow: hidden;
-	height: max(7rem, 18.5vw);
+	height: max(8rem, 21vw);
+	margin-block-end: clamp(1.5rem, 3vw, 2.75rem);
 }
 
 .flora-collection-banner img {
@@ -587,7 +590,9 @@
 	overflow: hidden;
 	border: 1px solid color-mix(in srgb, var(--community-ring), transparent 55%);
 	border-radius: 50%;
-	background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 64%), transparent 68%), var(--community-pastel);
+	background:
+		radial-gradient(circle at 30% 20%, rgb(255 255 255 / 64%), transparent 68%),
+		var(--community-pastel);
 	font: 600 clamp(2rem, 5vw, 3.5rem)/1 var(--flora-serif);
 }
 
@@ -648,7 +653,9 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	.flora-community__portrait {
-		transition: transform 220ms ease, box-shadow 220ms ease;
+		transition:
+			transform 220ms ease,
+			box-shadow 220ms ease;
 	}
 
 	.flora-community__member:hover .flora-community__portrait {
@@ -659,7 +666,8 @@
 
 .flora-collections {
 	border-top: 1px solid var(--flora-line);
-	padding-block: var(--home-section-space) calc(var(--home-section-space) * 0.75);
+	padding-block: var(--home-section-space)
+		calc(var(--home-section-space) * 0.75);
 }
 .flora-new-flowers {
 	position: relative;
@@ -669,7 +677,9 @@
 	position: absolute;
 	z-index: -1;
 	/* Include the divider now rendered inside the content container. */
-	inset-block-start: calc(1px + clamp(3.5rem, 4.8vw, 4.5rem) - clamp(60px, 4.7vw, 70px));
+	inset-block-start: calc(
+		1px + clamp(3.5rem, 4.8vw, 4.5rem) - clamp(60px, 4.7vw, 70px)
+	);
 	inset-inline: 0;
 	padding-inline-end: clamp(0.75rem, 2vw, 1.875rem);
 	overflow-x: clip;

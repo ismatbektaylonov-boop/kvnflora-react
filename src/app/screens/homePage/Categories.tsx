@@ -1,13 +1,5 @@
 import { Link } from 'react-router-dom'
-import { productCollections } from '../../../lib/data/productCollections'
-
-const categoryArtwork = {
-	bouquets: { name: 'Bouquet', image: 'category-bouquet.png' },
-	'flower-boxes': { name: 'Flower Box', image: 'category-flower-box.png' },
-	plants: { name: 'Potted Plant', image: 'category-potted-plant.png' },
-	vases: { name: 'Vase', image: 'category-vase.png' },
-	other: { name: 'Other', image: 'category-other.png' },
-} satisfies Record<(typeof productCollections)[number]['slug'], { name: string; image: string }>
+import { categoryArtwork, productCollections } from '../../../lib/data/productCollections'
 
 export default function Categories() {
 	return (
