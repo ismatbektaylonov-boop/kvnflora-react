@@ -4,7 +4,17 @@ import type { Product } from '../../../lib/types/product'
 import { useGlobals } from '../../hooks/useGlobals'
 import { useLoad } from '../../hooks/useLoad'
 import { productService } from '../../services/ProductService'
+import { flowerEdits } from '../homePage/editorial'
 import ProductCard from '../productsPage/ProductCard'
+
+function readSavedFlowerEdits() {
+	try {
+		const saved: unknown = JSON.parse(window.localStorage.getItem('kvnflora.saved-flower-edits') ?? '[]')
+		return Array.isArray(saved) ? flowerEdits.filter(({ id }) => saved.includes(id)) : []
+	} catch {
+		return []
+	}
+}
 
 function SavedProducts() {
 	const { favoriteIds, toggleFavorite } = useGlobals()
@@ -44,6 +54,7 @@ function SavedProducts() {
 
 export default function FavoritesPage() {
 	const { authMember, authLoading, setAuthDialog } = useGlobals()
+	const [savedEdits] = useState(readSavedFlowerEdits)
 
 	return (
 		<main className='flora-main' id='main-content' tabIndex={-1}>
@@ -57,6 +68,20 @@ export default function FavoritesPage() {
 					<button type='button' className='flora-button' onClick={() => setAuthDialog('login')}>
 						Sign in to view favorites
 					</button>
+				)}
+				{savedEdits.length > 0 && (
+					<section aria-labelledby='saved-flower-edits-title'>
+						<h2 id='saved-flower-edits-title'>Saved Flower Edits</h2>
+						<ul>
+							{savedEdits.map(edit => (
+								<li key={edit.id}>
+									<Link className='flora-text-link' to={`/#${edit.id}`}>
+										{edit.name}
+									</Link>
+								</li>
+								))}
+						</ul>
+					</section>
 				)}
 				<div className='flora-actions'><Link className='flora-text-link' to='/products'>Shop flowers</Link></div>
 			</div>

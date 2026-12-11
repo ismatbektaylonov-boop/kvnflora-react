@@ -60,8 +60,13 @@ test('opens navigation from the header and marks the current route in the drawer
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
 
+  expect(navigation.getAllByRole('link').map(link => link.textContent)).toEqual([
+    'Home', 'Shop', 'Account', 'Help',
+  ]);
   expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   expect(navigation.getByRole('link', { name: 'Shop' })).not.toHaveAttribute('aria-current');
+  await user.keyboard('{Escape}');
+  expect(await screen.findByRole('button', { name: 'Open navigation' })).toHaveFocus();
 });
 
 test('opens the matching help answer from a support card and keeps ordering guidance available', async () => {
@@ -175,6 +180,10 @@ test('places the KvnFlora banner between Categories and Signature Collection', (
 
 test('shows categories in search, filters flower edits, and opens a saved edit', async () => {
   const user = userEvent.setup();
+  vi.mocked(memberService.getMember).mockResolvedValue({
+    _id: 'member', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 0, createdAt: '', updatedAt: '',
+  });
   localStorage.setItem('kvnflora.saved-flower-edits', JSON.stringify(['peace-lily']));
   renderApp('/');
 
@@ -207,8 +216,9 @@ test('shows categories in search, filters flower edits, and opens a saved edit',
   expect(collections.getByRole('button', { name: 'Plants', pressed: true })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
-  await user.click(drawer.getByRole('button', { name: 'Favorites' }));
-  const favorites = within(await screen.findByRole('dialog', { name: 'Saved Flower Edits' }));
+  await user.click(drawer.getByRole('link', { name: 'Account' }));
+  await user.click(await screen.findByRole('link', { name: 'Favorites' }));
+  const favorites = within(await screen.findByRole('region', { name: 'Saved Flower Edits' }));
   const savedEdits = favorites.getByRole('link', { name: 'Peace Lily' });
   expect(savedEdits).toHaveAttribute('href', '/#peace-lily');
   await user.click(savedEdits);
@@ -217,14 +227,14 @@ test('shows categories in search, filters flower edits, and opens a saved edit',
   expect(hero.getByRole('link', { name: 'Browse plants' })).toHaveAttribute('href', '/products?collection=plants');
 });
 
-test('opens a homepage section from the shared drawer on Help', async () => {
+test('opens the homepage from the shared drawer on Help', async () => {
   const user = userEvent.setup();
   renderApp('/help');
 
   await user.click(screen.getByRole('button', { name: 'Open navigation' }));
   const drawer = within(screen.getByRole('dialog', { name: 'Site navigation' }));
   expect(drawer.getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page');
-  await user.click(drawer.getByRole('link', { name: 'Categories' }));
+  await user.click(drawer.getByRole('link', { name: 'Home' }));
   expect(await screen.findByRole('region', { name: 'Categories' })).toBeInTheDocument();
 });
 

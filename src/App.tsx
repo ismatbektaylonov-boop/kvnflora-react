@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Route, Routes as Switch, useLocation, useNavigationType } from 'react-router-dom'
 import './App.css'
 import './css/home.css'
@@ -9,7 +9,6 @@ import ContextProvider from './app/context/ContextProvider'
 import FavoritesPage from './app/screens/favoritesPage'
 import HelpPage from './app/screens/helpPage'
 import HomePage from './app/screens/homePage'
-import { flowerEdits, type FlowerEditId } from './app/screens/homePage/editorial'
 import OrdersPage from './app/screens/ordersPage'
 import ProductsPage from './app/screens/productsPage'
 import UserPage from './app/screens/userPage'
@@ -18,21 +17,7 @@ import './css/index.css'
 import './css/navbar.css'
 import './css/bag.css'
 
-const savedEditsKey = 'kvnflora.saved-flower-edits'
-
-function readSavedEdits(): FlowerEditId[] {
-	try {
-		const stored: unknown = JSON.parse(window.localStorage.getItem(savedEditsKey) ?? '[]')
-		return Array.isArray(stored)
-			? flowerEdits.filter(({ id }) => stored.includes(id)).map(({ id }) => id)
-			: []
-	} catch {
-		return []
-	}
-}
-
 export default function App() {
-	const [saved] = useState(readSavedEdits)
 	const { pathname, hash, key } = useLocation()
 	const navigationType = useNavigationType()
 	const previousPath = useRef(pathname)
@@ -49,7 +34,7 @@ export default function App() {
 
 	return (
 		<ContextProvider>
-			<SiteNavbar saved={saved} />
+			<SiteNavbar />
 			<Switch>
 				<Route path='/products/*' element={<ProductsPage />} />
 				<Route path='/favorites' element={<FavoritesPage />} />
