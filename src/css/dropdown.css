@@ -1,0 +1,122 @@
+.flora-dropdown,
+.flora-dropdown__option {
+	--dropdown-fill: var(--flora-bg);
+	--dropdown-selected: var(--flora-mist);
+	--dropdown-ink: var(--flora-deep);
+}
+
+:is(.flora-dropdown, .flora-dropdown__option)[data-tone='success'] {
+	--dropdown-fill: #f2f6eb;
+	--dropdown-selected: #e6efda;
+	--dropdown-ink: #375529;
+}
+
+:is(.flora-dropdown, .flora-dropdown__option)[data-tone='warning'] {
+	--dropdown-fill: #fcf5e7;
+	--dropdown-selected: #f6e9ce;
+	--dropdown-ink: #745014;
+}
+
+:is(.flora-dropdown, .flora-dropdown__option)[data-tone='info'] {
+	--dropdown-fill: #f1f7f3;
+	--dropdown-selected: #e2efe8;
+	--dropdown-ink: #245b51;
+}
+
+:is(.flora-dropdown, .flora-dropdown__option)[data-tone='danger'] {
+	--dropdown-fill: #fbf2ef;
+	--dropdown-selected: #f8e6e0;
+	--dropdown-ink: #843e35;
+}
+
+.flora-dropdown {
+	display: flex;
+	max-inline-size: 100%;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.flora-dropdown__label {
+	color: var(--flora-muted);
+	font: 650 0.85rem/1.3 var(--flora-sans);
+}
+
+.flora-dropdown__control.MuiInputBase-root {
+	inline-size: var(--flora-dropdown-width, 11rem);
+	min-inline-size: 0;
+	border: 1px solid #a8b7a6;
+	border-radius: 0.85rem;
+	background: var(--dropdown-fill);
+	box-shadow: 0 2px 5px rgb(18 60 50 / 6%);
+	color: var(--dropdown-ink);
+	font: 750 0.875rem/1.35 var(--flora-sans);
+}
+
+.flora-dropdown__control.MuiInputBase-root:not(.Mui-disabled):is(:hover, .Mui-focused) {
+	border-color: var(--dropdown-ink);
+	background: var(--dropdown-selected);
+}
+
+.flora-dropdown__control.MuiInputBase-root .MuiSelect-select {
+	box-sizing: border-box;
+	min-block-size: 44px;
+	padding: 0.75rem 2rem 0.75rem 0.85rem;
+	border-radius: inherit;
+	background: transparent;
+}
+
+.flora-dropdown__control .MuiSelect-select:focus-visible {
+	outline: 2px solid var(--dropdown-ink);
+	outline-offset: 2px;
+}
+
+.flora-dropdown__control.MuiInputBase-root .MuiSelect-icon {
+	inset-inline-end: 0.55rem;
+	color: currentColor;
+	font-size: 1.2rem;
+}
+
+.flora-dropdown__menu.MuiPaper-root {
+	max-block-size: min(19rem, calc(100% - 32px));
+	margin-block-start: 0.35rem;
+	border: 1px solid var(--flora-line);
+	border-radius: 0.95rem;
+	background: #fdfdf9;
+	box-shadow: 0 12px 28px rgb(18 60 50 / 14%), 0 2px 6px rgb(18 60 50 / 8%);
+}
+
+.flora-dropdown__options.MuiList-root {
+	padding: 0.3rem;
+}
+
+.flora-dropdown__option.MuiMenuItem-root {
+	min-block-size: 44px;
+	padding: 0.6rem 0.7rem;
+	border-radius: 0.6rem;
+	color: var(--dropdown-ink);
+	font: 650 0.875rem/1.35 var(--flora-sans);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.flora-dropdown__option.MuiMenuItem-root:is(:hover, .Mui-focusVisible) {
+	background: var(--dropdown-fill);
+}
+
+.flora-dropdown__option.MuiMenuItem-root.Mui-selected,
+.flora-dropdown__option.MuiMenuItem-root.Mui-selected:is(:hover, .Mui-focusVisible) {
+	background: var(--dropdown-selected);
+	font-weight: 800;
+}
+
+.flora-dropdown__option.MuiMenuItem-root.Mui-focusVisible {
+	outline: 2px solid var(--dropdown-ink);
+	outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.flora-dropdown__control.MuiInputBase-root,
+	.flora-dropdown__option.MuiMenuItem-root {
+		transition: background-color 150ms ease, border-color 150ms ease;
+	}
+}

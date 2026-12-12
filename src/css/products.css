@@ -238,27 +238,6 @@
 	font-size: 0.86rem;
 }
 
-.flora-catalog__sort {
-	display: flex;
-	min-height: 44px;
-	align-items: center;
-	padding-inline-start: 0.75rem;
-	border: 1px solid var(--flora-line);
-	border-radius: 0.65rem;
-	background: var(--flora-white);
-	color: var(--flora-muted);
-	font-size: 0.85rem;
-}
-
-.flora-content .flora-catalog__sort select {
-	padding: 0.55rem 0.55rem;
-	border: 0;
-	border-radius: 0.65rem;
-	background: transparent;
-	color: var(--flora-deep);
-	font-weight: 750;
-}
-
 .flora-catalog__pagination {
 	justify-content: center;
 	margin-block-start: 3.25rem;

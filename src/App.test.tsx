@@ -69,6 +69,32 @@ test('opens navigation from the header and marks the current route in the drawer
   expect(await screen.findByRole('button', { name: 'Open navigation' })).toHaveFocus();
 });
 
+test('shows Orders between Shop and Account after signing in', async () => {
+  const date = '2026-01-01T00:00:00.000Z';
+  const member = {
+    _id: 'member', memberNick: 'Garden Guest', memberPhone: '5550100',
+    memberType: MemberType.USER, memberPoints: 0, createdAt: date, updatedAt: date,
+  };
+  vi.spyOn(memberService, 'login').mockResolvedValue(member);
+  const user = userEvent.setup();
+  renderApp('/');
+
+  await user.click(screen.getByRole('button', { name: 'Account' }));
+  const login = within(await screen.findByRole('dialog', { name: 'Sign In' }));
+  await user.type(login.getByLabelText('Name'), member.memberNick);
+  await user.type(login.getByLabelText('Password'), 'fixture-password');
+  await user.click(login.getByRole('button', { name: 'Sign in' }));
+  await screen.findByRole('link', { name: 'Account' });
+
+  await user.click(screen.getByRole('button', { name: 'Open navigation' }));
+  const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  expect(navigation.getAllByRole('link').map(link => link.textContent)).toEqual([
+    'Home', 'Shop', 'Orders', 'Account', 'Help',
+  ]);
+  await user.click(navigation.getByRole('link', { name: 'Orders' }));
+  expect(await screen.findByRole('heading', { name: 'My Orders' })).toBeInTheDocument();
+});
+
 test('opens the matching help answer from a support card and keeps ordering guidance available', async () => {
   const user = userEvent.setup();
   renderApp('/help');
@@ -147,7 +173,12 @@ test('sorts and filters the catalog across API pages before paginating', async (
   renderApp('/products');
 
   await screen.findByText('Showing 1–12 of 102 products');
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+  const sortControl = screen.getByRole('combobox', { name: 'Sort by' });
+  vi.spyOn(sortControl.parentElement!, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 40, 176, 46));
+  sortControl.focus();
+  await user.keyboard('{Enter}');
+  expect(await screen.findByRole('option', { name: 'Newest', selected: true })).toBeInTheDocument();
+  await user.keyboard('{End}{ArrowUp}{Enter}');
   expect(within(screen.getAllByRole('article')[0]).getByRole('heading', { name: 'Spring Tulips' })).toBeInTheDocument();
 
   await user.type(screen.getByRole('spinbutton', { name: 'Minimum' }), '20');
@@ -160,7 +191,19 @@ test('sorts and filters the catalog across API pages before paginating', async (
   await user.click(screen.getByRole('button', { name: 'Reset filters' }));
   expect(screen.getByText('Showing 1–12 of 102 products')).toBeInTheDocument();
   expect(screen.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue(null);
-  expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('newest');
+  expect(sortControl).toHaveTextContent('Newest');
+
+  await user.click(sortControl);
+  const options = await screen.findByRole('listbox', { name: 'Sort by' });
+  expect(within(options).getByRole('option', { name: 'Newest', selected: true })).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  expect(sortControl).toHaveFocus();
+
+  await user.click(sortControl);
+  const openOptions = await screen.findByRole('listbox', { name: 'Sort by' });
+  await user.click(openOptions.closest('.MuiPopover-root')!.querySelector('.MuiBackdrop-root')!);
+  expect(sortControl).toHaveAttribute('aria-expanded', 'false');
+  expect(sortControl).toHaveTextContent('Newest');
 });
 
 test('places the KvnFlora banner between Categories and Signature Collection', () => {

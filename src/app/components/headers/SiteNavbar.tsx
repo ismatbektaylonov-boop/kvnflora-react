@@ -5,6 +5,7 @@ import HelpOutlined from '@mui/icons-material/HelpOutlined'
 import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import LocalFloristOutlined from '@mui/icons-material/LocalFloristOutlined'
 import PersonOutlined from '@mui/icons-material/PersonOutlined'
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import Search from '@mui/icons-material/Search'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -34,6 +35,7 @@ const searchCategories: PanelResult[] = (['bouquets', 'flower-boxes', 'plants'] 
 const navigationLinks = [
 	{ label: 'Home', to: '/', icon: HomeOutlined },
 	{ label: 'Shop', to: '/products', icon: LocalFloristOutlined },
+	{ label: 'Orders', to: '/orders', icon: ReceiptLongOutlined, requiresAuth: true },
 	{ label: 'Account', to: '/member-page', icon: PersonOutlined },
 	{ label: 'Help', to: '/help', icon: HelpOutlined },
 ]
@@ -47,6 +49,7 @@ export function SiteNavbar() {
 	const dialogId = useId()
 	const menuId = useId()
 	const searchInput = useRef<HTMLInputElement>(null)
+	const visibleNavigationLinks = navigationLinks.filter(link => !link.requiresAuth || authMember)
 
 	useEffect(() => {
 		function syncScroll() {
@@ -192,7 +195,7 @@ export function SiteNavbar() {
 					</button>
 				</div>
 				<nav aria-label='Main navigation' className='flora-drawer__nav'>
-					{navigationLinks.map(({ label, to, icon: Icon }) => (
+					{visibleNavigationLinks.map(({ label, to, icon: Icon }) => (
 						<NavLink key={to} to={to} end={to === '/'} onClick={closeDrawer}>
 							<span className='flora-drawer__icon'><Icon /></span>
 							<span>{label}</span>

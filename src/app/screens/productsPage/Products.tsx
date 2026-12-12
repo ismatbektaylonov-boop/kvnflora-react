@@ -2,6 +2,7 @@ import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded'
 import { useCallback, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { productCollections } from '../../../lib/data/productCollections'
+import Dropdown from '../../components/Dropdown'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useGlobals } from '../../hooks/useGlobals'
 import { useLoad } from '../../hooks/useLoad'
@@ -132,17 +133,12 @@ export default function Products() {
 									{matches.length ? `Showing ${range} of ${productCount}` : productCount}
 								</p>
 							)}
-							<label className='flora-catalog__sort'>
-								<span>Sort by</span>
-								<select
-									value={sort}
-									onChange={event => updateCatalog({ sort: event.target.value === defaultSort ? '' : event.target.value })}
-								>
-										{availableSortOptions.map(({ value, label }) => (
-										<option key={value} value={value}>{label}</option>
-									))}
-								</select>
-							</label>
+							<Dropdown
+								label='Sort by'
+								options={availableSortOptions}
+								value={sort}
+								onChange={value => updateCatalog({ sort: value === defaultSort ? '' : value })}
+							/>
 						</div>
 					</header>
 					{loading ? (
